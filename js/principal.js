@@ -12,7 +12,7 @@ import { desenhaTrilha } from './palco/trilha.js';
 import { Letra } from './palco/letra.js';
 import { Marcador } from './editor/marcar.js';
 import * as banco from './biblioteca/banco.js';
-import { leArquivo, reduzCapa } from './biblioteca/arquivo.js';
+import { leArquivo, nomeDoArquivo, reduzCapa } from './biblioteca/arquivo.js';
 
 const video = $('video'), toc = new Tocador(video), cena = new Cena($('cena')), letra = new Letra($('letra')), cantores = new Cantores();
 let tela = 'menu', musicas = [], jogo = null, voltaDosMicros = 'menu', soFav = false, ouvinte = null, demo = null;
@@ -54,7 +54,7 @@ function capa(m) { return m.capa ? h('img', { class: 'capa', src: m.capa, alt: '
 async function lista() {
   const sem = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), q = sem($('b-busca').value);
   const v = musicas.filter(m => (!soFav || m.favorita) && sem(m.titulo + ' ' + m.cantor).includes(q)).sort((a, b) => b.favorita - a.favorita || a.titulo.localeCompare(b.titulo, 'pt'));
-  const item = m => h('li', {}, capa(m), h('div', {}, h('b', {}, m.titulo), h('small', {}, [m.cantor, m.demo ? '' : m.tipo.toUpperCase(), tempo(m.fim - m.inicio), m.recorde ? `recorde ${m.recorde}` : ''].filter(Boolean).join(' · ')), m.demo ? null : h('small', { class: m.trechos.length ? '' : 'falta' }, m.trechos.length ? `${m.trechos.length} trechos marcados` : 'Falta marcar a hora de cantar')),
+  const item = m => h('li', {}, capa(m), h('div', {}, h('b', {}, m.titulo), h('small', {}, [m.cantor, m.demo ? '' : (m.formato || m.tipo).toUpperCase(), tempo(m.fim - m.inicio), m.recorde ? `recorde ${m.recorde}` : ''].filter(Boolean).join(' · ')), m.demo ? null : h('small', { class: m.trechos.length ? '' : 'falta' }, m.trechos.length ? `${m.trechos.length} trechos marcados` : 'Falta marcar a hora de cantar')),
     h('div', { class: 'linha' }, h('button', { class: 'b forte', onclick: () => prepara(m) }, 'Cantar'), m.demo ? null : [
       h('button', { class: 'b' + (m.trechos.length ? ' liso' : ''), onclick: () => marca(m) }, 'Hora de cantar'), h('button', { class: 'b liso', onclick: () => edita(m) }, 'Editar'),
       h('button', { class: 'b liso', 'aria-label': (m.favorita ? 'Tirar das favoritas: ' : 'Favoritar: ') + m.titulo, onclick: async () => { m.favorita = !m.favorita; await banco.salva(m); lista(); } }, m.favorita ? '★' : '☆')]));
@@ -71,12 +71,12 @@ for (const e of ['dragover', 'drop']) addEventListener(e, x => x.preventDefault(
 async function envia(fs) {
   if (!fs.length) return; pedeGuardar(); const novas = [];
   for (const [i, f] of fs.entries()) {
-    const p = h('p', {}, `Guardando ${i + 1} de ${fs.length}: ${f.name}`); $('b-envios').append(p);
+    const p = h('p', {}, `Guardando ${i + 1} de ${fs.length}${nomeDoArquivo(f) ? ': ' + nomeDoArquivo(f) : ''}`); $('b-envios').append(p);
     try {
-      const { blob, musica } = await leArquivo(f); if (musicas.some(m => m.tam === f.size && m.titulo === musica.titulo)) throw new Error('Esta música já está na lista.');
+      const { blob, musica } = await leArquivo(f); if (musicas.some(m => m.tam === f.size && Math.abs(m.dur - musica.dur) < .01)) throw new Error('Esta música já está na lista.');
       await banco.nova(musica, blob); musicas.push(musica); novas.push(musica); p.remove(); lista();
     } catch (e) {
-      p.className = 'erro'; p.textContent = `${f.name}: ${/quota|espaco/i.test(e.name + e.message) ? 'não coube. Apague alguma música e tente de novo.' : e.message}`; setTimeout(() => p.remove(), 14000);
+      p.className = 'erro'; p.textContent = `${nomeDoArquivo(f) || 'Arquivo ' + (i + 1)}: ${/quota|espaco/i.test(e.name + e.message) ? 'não coube. Apague alguma música e tente de novo.' : e.message}`; setTimeout(() => p.remove(), 14000);
     }
   }
   if (novas.length === 1) edita(novas[0], true); else if (novas.length) avisa(`${novas.length} músicas guardadas. Agora marque a hora de cantar em cada uma.`);

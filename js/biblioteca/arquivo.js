@@ -28,11 +28,28 @@ function abre(f, video) {
     e.onerror = () => fim(new Error(video ? 'O navegador não abre este vídeo. Converta para MP4 em H.264 com áudio AAC.' : 'O navegador não abre este áudio. Envie em MP3.')); e.src = u;
   });
 }
+// O Android às vezes entrega o arquivo sem ".mp3" ou ".mp4" no nome (msf:1000442108).
+// Por isso quem decide é o conteúdo; o nome e o tipo informado só desempatam.
+async function queTipo(f) {
+  let b; try { b = new Uint8Array(await f.slice(0, 16).arrayBuffer()); } catch { throw new Error('Não consegui ler o arquivo. Se ele está na nuvem, baixe no aparelho e envie de novo.'); }
+  if (!b.length) throw new Error('O arquivo está vazio. Se ele está na nuvem, baixe no aparelho e envie de novo.');
+  const t = (i, n) => String.fromCharCode(...b.slice(i, i + n)), ext = (/\.([a-z0-9]{2,4})$/i.exec(f.name)?.[1] || '').toLowerCase();
+  if (t(4, 4) === 'ftyp') return /^M4[AB]/.test(t(8, 4)) || /^audio\//.test(f.type) ? 'm4a' : 'mp4';
+  if (t(0, 3) === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0)) return 'mp3';
+  if (ext === 'mp4' || f.type === 'video/mp4') return 'mp4';
+  if (ext === 'mp3' || /^audio\/(mpeg|mp3)$/.test(f.type)) return 'mp3';
+  throw new Error('Este arquivo não é MP3 nem MP4.');
+}
+// Nome para mostrar. Vazio quando o aparelho só mandou um código no lugar do nome
+export function nomeDoArquivo(f) {
+  let n = f.name; try { n = decodeURIComponent(n); } catch {}
+  n = n.split(/[\\/]/).pop();
+  return /^((msf|audio|video|document|image|raw|primary|media|file):|[\d_-]+(\.\w+)?$)/i.test(n) ? '' : n;
+}
 export async function leArquivo(f) {
-  const ext = f.name.split('.').pop().toLowerCase(), video = ext === 'mp4';
-  if (!['mp3', 'mp4'].includes(ext)) throw new Error('Só entram arquivos MP3 e MP4.');
-  const blob = f.slice(0, f.size, video ? 'video/mp4' : 'audio/mpeg');
-  const { dur } = await abre(blob, video), tag = video ? {} : await etiquetas(f).catch(() => ({}));
-  const nome = f.name.replace(/\.[^.]+$/, '').replace(/_/g, ' ').replace(/\s*[([](official|video|karaoke|karaokê|clipe|lyrics?|hd|4k)[^)\]]*[)\]]/gi, '').trim(), [a, ...r] = nome.split(/\s+[-–]\s+/);
-  return { blob, musica: { id: aleatorio(12), tipo: video ? 'mp4' : 'mp3', titulo: (tag.titulo || (r.length ? r.join(' - ') : nome) || 'Sem nome').slice(0, 80), cantor: (tag.cantor || (r.length ? a : '')).slice(0, 60), capa: tag.capa ? await reduzCapa(tag.capa) : '', dur, inicio: 0, fim: dur, nivel: 'facil', letra: '', trechos: [], favorita: false, tam: f.size, quando: Date.now(), recorde: 0 } };
+  const tipo = await queTipo(f), video = tipo === 'mp4';
+  const blob = f.slice(0, f.size, { mp4: 'video/mp4', m4a: 'audio/mp4', mp3: 'audio/mpeg' }[tipo]);
+  const { dur } = await abre(blob, video), tag = tipo === 'mp3' ? await etiquetas(f).catch(() => ({})) : {};
+  const nome = nomeDoArquivo(f).replace(/\.[a-z0-9]{2,4}$/i, '').replace(/_/g, ' ').replace(/\s*[([](official|video|karaoke|karaokê|clipe|lyrics?|hd|4k)[^)\]]*[)\]]/gi, '').trim(), [a, ...r] = nome.split(/\s+[-–]\s+/);
+  return { blob, musica: { id: aleatorio(12), tipo: video ? 'mp4' : 'mp3', formato: tipo, titulo: (tag.titulo || (r.length ? r.join(' - ') : nome) || 'Música sem nome').slice(0, 80), cantor: (tag.cantor || (r.length ? a : '')).slice(0, 60), capa: tag.capa ? await reduzCapa(tag.capa) : '', dur, inicio: 0, fim: dur, nivel: 'facil', letra: '', trechos: [], favorita: false, tam: f.size, quando: Date.now(), recorde: 0 } };
 }
