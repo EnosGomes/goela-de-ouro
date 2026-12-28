@@ -17,5 +17,10 @@ export async function nova(m, blob) {
   await abre(); if (soMemoria) { mem.info.set(m.id, m); mem.arq.set(m.id, blob); return; }
   const t = loja(['info', 'arq'], 'readwrite'); t.objectStore('info').put(m); t.objectStore('arq').put(blob, m.id); return fim(t);
 }
+// Troca tudo pela música nova de uma vez: se a gravação falhar, a antiga continua
+export async function troca(m, blob) {
+  await abre(); if (soMemoria) { mem.info.clear(); mem.arq.clear(); mem.info.set(m.id, m); mem.arq.set(m.id, blob); return; }
+  const t = loja(['info', 'arq'], 'readwrite'), i = t.objectStore('info'), a = t.objectStore('arq'); i.clear(); a.clear(); i.put(m); a.put(blob, m.id); return fim(t);
+}
 export async function arquivo(id) { await abre(); return soMemoria ? mem.arq.get(id) : pede(loja('arq').objectStore('arq').get(id)); }
 export async function apaga(id) { await abre(); if (soMemoria) { mem.info.delete(id); mem.arq.delete(id); return; } const t = loja(['info', 'arq'], 'readwrite'); t.objectStore('info').delete(id); t.objectStore('arq').delete(id); return fim(t); }

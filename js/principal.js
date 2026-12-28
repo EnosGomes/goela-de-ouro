@@ -1,20 +1,21 @@
-import { h, $, tempo, leTempo, tamanho, avisa, pergunta } from './plataforma/tela.js?v=2';
-import { guarda, le, temMicrofone, telaAcesa, pedeGuardar, espaco, eCelular, naPrevia, comoLiberar } from './plataforma/plataforma.js?v=2';
-import { sons, mudaSom, ligaSom, toca, canal, ac } from './audio/som.js?v=2';
-import { Tocador } from './audio/tocador.js?v=2';
-import { fazDemo } from './audio/demo.js?v=2';
-import { NIVEIS, Pontuador } from './nucleo/pontos.js?v=2';
-import { nomeNota, midiDe } from './nucleo/detector.js?v=2';
-import { Cantores } from './palco/cantores.js?v=2';
-import { calibra } from './palco/calibra.js?v=2';
-import { Cena } from './palco/cena.js?v=2';
-import { desenhaTrilha } from './palco/trilha.js?v=2';
-import { Letra } from './palco/letra.js?v=2';
-import { Marcador } from './editor/marcar.js?v=2';
-import * as banco from './biblioteca/banco.js?v=2';
-import { atualiza } from './plataforma/atualiza.js?v=2';
-import { JOGO } from './versao.js?v=2';
-import { leArquivo, nomeDoArquivo, reduzCapa } from './biblioteca/arquivo.js?v=2';
+import { h, $, tempo, leTempo, tamanho, avisa, pergunta } from './plataforma/tela.js?v=3';
+import { guarda, le, temMicrofone, telaAcesa, pedeGuardar, espaco, eCelular, naPrevia, comoLiberar } from './plataforma/plataforma.js?v=3';
+import { sons, mudaSom, ligaSom, toca, canal, ac } from './audio/som.js?v=3';
+import { Tocador } from './audio/tocador.js?v=3';
+import { fazDemo } from './audio/demo.js?v=3';
+import { NIVEIS, Pontuador } from './nucleo/pontos.js?v=3';
+import { nomeNota, midiDe } from './nucleo/detector.js?v=3';
+import { Cantores } from './palco/cantores.js?v=3';
+import { calibra } from './palco/calibra.js?v=3';
+import { Cena } from './palco/cena.js?v=3';
+import { desenhaTrilha } from './palco/trilha.js?v=3';
+import { Letra } from './palco/letra.js?v=3';
+import { Marcador } from './editor/marcar.js?v=3';
+import * as banco from './biblioteca/banco.js?v=3';
+import { leTudo, LIMITE, LIMITE_MB } from './biblioteca/leitura.js?v=3';
+import { atualiza } from './plataforma/atualiza.js?v=3';
+import { JOGO } from './versao.js?v=3';
+import { leArquivo, nomeDoArquivo, reduzCapa } from './biblioteca/arquivo.js?v=3';
 
 const video = $('video'), toc = new Tocador(video), cena = new Cena($('cena')), letra = new Letra($('letra')), cantores = new Cantores();
 let tela = 'menu', musicas = [], jogo = null, voltaDosMicros = 'menu', soFav = false, ouvinte = null, demo = null;
@@ -60,25 +61,42 @@ async function lista() {
     h('div', { class: 'linha' }, h('button', { class: 'b forte', onclick: () => prepara(m) }, 'Cantar'), m.demo ? null : [
       h('button', { class: 'b' + (m.trechos.length ? ' liso' : ''), onclick: () => marca(m) }, 'Hora de cantar'), h('button', { class: 'b liso', onclick: () => edita(m) }, 'Editar'),
       h('button', { class: 'b liso', 'aria-label': (m.favorita ? 'Tirar das favoritas: ' : 'Favoritar: ') + m.titulo, onclick: async () => { m.favorita = !m.favorita; await banco.salva(m); lista(); } }, m.favorita ? '★' : '☆')]));
-  $('b-lista').replaceChildren(...(musicas.length ? [] : [h('li', { class: 'vazio', style: 'display:block;border:0' }, h('h2', {}, 'Traga a primeira música'), 'Envie um MP3 ou um MP4 com legenda. Ela fica guardada só neste aparelho. Para experimentar antes, cante a música de teste.')]), ...v.map(item), ...(q || soFav ? [] : [item({ demo: true, titulo: 'Goela na Tomada', cantor: 'Música de teste', trechos: [], inicio: 0, fim: 44, capa: '' })]));
+  $('b-lista').replaceChildren(...(musicas.length ? [] : [h('li', { class: 'vazio', style: 'display:block;border:0' }, h('h2', {}, 'Traga a primeira música'), 'Envie um MP3 ou um MP4 com legenda. Ela fica guardada dentro deste navegador. Para experimentar antes, cante a música de teste.')]), ...v.map(item), ...(q || soFav ? [] : [item({ demo: true, titulo: 'Goela na Tomada', cantor: 'Música de teste', trechos: [], inicio: 0, fim: 44, capa: '' })]));
   if (musicas.length && !v.length) $('b-lista').prepend(h('li', { style: 'display:block;border:0' }, 'Nenhuma música encontrada.'));
   const usado = musicas.reduce((s, m) => s + (m.tam || 0), 0), e = await espaco();
   $('b-espaco').textContent = banco.soMemoria ? 'Este navegador não deixa guardar arquivos aqui: as músicas somem ao fechar a página.' : usado ? `As músicas ocupam ${tamanho(usado)}${e?.quota ? `, e ainda cabem uns ${tamanho(Math.max(0, e.quota - e.usage))}` : ''}. Ficam só neste navegador: limpar os dados dele apaga tudo. Guarde os arquivos originais.` : '';
 }
 $('b-busca').oninput = lista; $('b-fav').onclick = e => { soFav = !soFav; e.target.setAttribute('aria-pressed', soFav); lista(); };
-$('b-arquivo').onchange = e => { envia([...e.target.files]); e.target.value = ''; }; $('b-enviar').onkeydown = e => { if (['Enter', ' '].includes(e.key)) { e.preventDefault(); $('b-arquivo').click(); } };
+// limpar só antes de escolher: limpar depois pode soltar o arquivo enquanto ele ainda está sendo lido
+$('b-arquivo').onclick = e => { e.target.value = ''; }; $('b-arquivo').onchange = e => envia([...e.target.files]);
+const cel = eCelular(), android = /Android/i.test(navigator.userAgent);
+if (cel) { $('b-arquivo').multiple = false; if (android) $('b-arquivo').removeAttribute('accept'); $('b-enviar').textContent = `Enviar MP3 ou MP4 (até ${LIMITE_MB} MB)`; }
+// outra porta do sistema para escolher o arquivo, quando a primeira entrega vazio
+async function outroJeito() {
+  if (window.showOpenFilePicker && !naPrevia()) { try { const [a] = await showOpenFilePicker({ multiple: false }); return envia([await a.getFile()]); } catch (e) { if (e.name === 'AbortError') return; } }
+  const i = h('input', { type: 'file', accept: 'audio/mpeg,video/mp4' }); i.onchange = () => { envia([...i.files]); i.remove(); }; i.hidden = true; document.body.append(i); i.click();
+} $('b-enviar').onkeydown = e => { if (['Enter', ' '].includes(e.key)) { e.preventDefault(); $('b-arquivo').click(); } };
 let arrasta = 0; const t = $('t-musicas');
 t.addEventListener('dragenter', e => { e.preventDefault(); arrasta++; $('solte').hidden = false; }); t.addEventListener('dragleave', () => { if (--arrasta <= 0) { arrasta = 0; $('solte').hidden = true; } }); t.addEventListener('drop', e => { arrasta = 0; $('solte').hidden = true; envia([...e.dataTransfer.files]); });
 for (const e of ['dragover', 'drop']) addEventListener(e, x => x.preventDefault());
+let enviando = false;
 async function envia(fs) {
-  if (!fs.length) return; pedeGuardar(); const novas = [];
+  if (!fs.length || enviando) return; enviando = true; try { await enviaTodos(cel ? fs.slice(0, 1) : fs); } finally { enviando = false; }
+}
+async function enviaTodos(fs) {
+  pedeGuardar(); if (cel) $('b-envios').replaceChildren(); const novas = [];
   for (const [i, f] of fs.entries()) {
     const p = h('p', {}, `Guardando ${i + 1} de ${fs.length}${nomeDoArquivo(f) ? ': ' + nomeDoArquivo(f) : ''}`); $('b-envios').append(p);
     try {
-      const { blob, musica } = await leArquivo(f); if (musicas.some(m => m.tam === f.size && Math.abs(m.dur - musica.dur) < .01)) throw new Error('Esta música já está na lista.');
-      await banco.nova(musica, blob); musicas.push(musica); novas.push(musica); p.remove(); lista();
+      const grande = () => new Error(`Passa de ${LIMITE_MB} MB, o máximo no celular. Escolha um arquivo menor ou envie só o áudio em MP3.`);
+      if (cel && f.size > LIMITE) throw grande();
+      const g = cel || !f.size ? await leTudo(f) : f; if (cel && g.size > LIMITE) throw grande();
+      const { blob, musica } = await leArquivo(g); if (musicas.some(m => m.tam === g.size && Math.abs(m.dur - musica.dur) < .01)) throw new Error('Esta música já está na lista.');
+      if (cel && musicas.length && !await pergunta('Trocar de música?', `No celular cabe 1 música. ${musicas.length === 1 ? `"${musicas[0].titulo}" sai` : `As ${musicas.length} guardadas saem`}, com as marcações, para entrar "${musica.titulo}".`, 'Trocar')) { p.remove(); continue; }
+      if (cel) { await banco.troca(musica, blob); if ((await banco.arquivo(musica.id))?.size !== blob.size) throw new Error('O navegador não guardou a música. Feche a aba anônima ou libere espaço e tente de novo.'); musicas = [musica]; } else { await banco.nova(musica, blob); musicas.push(musica); } novas.push(musica); p.remove(); lista();
     } catch (e) {
-      p.className = 'erro'; p.textContent = `${nomeDoArquivo(f) || 'Arquivo ' + (i + 1)}: ${/quota|espaco/i.test(e.name + e.message) ? 'não coube. Apague alguma música e tente de novo.' : e.message}`; setTimeout(() => p.remove(), 14000);
+      p.className = 'erro'; p.textContent = `${nomeDoArquivo(f) || 'Arquivo ' + (i + 1)}: ${/quota|espaco/i.test(e.name + e.message) ? 'não coube. Apague alguma música e tente de novo.' : e.message}`; if (e.semConteudo) p.append(h('br'), 'Toque no botão e, na tela de arquivos, abra o menu ☰, escolha a memória do celular e entre na pasta da música. Evite "Recentes" e "Áudio".', h('br'), h('button', { class: 'b forte', style: 'margin-top:10px', onclick: outroJeito }, 'Escolher de outro jeito'));
+      else setTimeout(() => p.remove(), 14000);
     }
   }
   if (novas.length === 1) edita(novas[0], true); else if (novas.length) avisa(`${novas.length} músicas guardadas. Agora marque a hora de cantar em cada uma.`);

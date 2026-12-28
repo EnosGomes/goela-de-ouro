@@ -1,5 +1,5 @@
 // Lê o arquivo enviado: confere se toca, pega a duração e o nome, o cantor e a capa do MP3
-import { aleatorio } from '../plataforma/plataforma.js?v=2';
+import { aleatorio } from '../plataforma/plataforma.js?v=3';
 const texto = (b, tipo) => { const d = tipo === 1 ? 'utf-16' : tipo === 2 ? 'utf-16be' : tipo === 3 ? 'utf-8' : 'windows-1252'; try { return new TextDecoder(d).decode(b).split('\0')[0].trim(); } catch { return ''; } };
 async function etiquetas(f) {
   const r = {}, c = new Uint8Array(await f.slice(0, 10).arrayBuffer()); if (c[0] !== 73 || c[1] !== 68 || c[2] !== 51 || c[3] < 3) return r;
@@ -34,7 +34,7 @@ async function queTipo(f) {
   let b; try { b = new Uint8Array(await f.slice(0, 16).arrayBuffer()); } catch { throw new Error('Não consegui ler o arquivo. Se ele está na nuvem, baixe no aparelho e envie de novo.'); }
   if (!b.length) throw new Error('O arquivo está vazio. Se ele está na nuvem, baixe no aparelho e envie de novo.');
   const t = (i, n) => String.fromCharCode(...b.slice(i, i + n)), ext = (/\.([a-z0-9]{2,4})$/i.exec(f.name)?.[1] || '').toLowerCase();
-  if (t(4, 4) === 'ftyp') return /^M4[AB]/.test(t(8, 4)) || /^audio\//.test(f.type) ? 'm4a' : 'mp4';
+  if (t(4, 4) === 'ftyp') return /^M4[AB]/.test(t(8, 4)) ? 'm4a' : 'mp4';
   if (t(0, 3) === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0)) return 'mp3';
   if (ext === 'mp4' || f.type === 'video/mp4') return 'mp4';
   if (ext === 'mp3' || /^audio\/(mpeg|mp3)$/.test(f.type)) return 'mp3';
@@ -48,11 +48,11 @@ export function nomeDoArquivo(f) {
 }
 export async function leArquivo(f) {
   const visto = await queTipo(f), blob = f.slice(0, f.size, { mp4: 'video/mp4', m4a: 'audio/mp4', mp3: 'audio/mpeg' }[visto] || f.type || '');
-  let aberto; try { aberto = await abre(blob, visto ? visto === 'mp4' : null); } catch (e) {
+  let aberto; try { aberto = await abre(blob, visto ? visto === 'mp4' && !/^audio\//.test(f.type) : null); } catch (e) {
     if (visto) throw e;
     const b = new Uint8Array(await f.slice(0, 8).arrayBuffer()); throw new Error(`O navegador não abre este tipo de arquivo. Envie em MP3 ou MP4. (código ${f.type || 'sem tipo'} ${[...b].map(x => x.toString(16).padStart(2, '0')).join('')})`);
   }
-  const { dur, imagem } = aberto, tipo = visto || (imagem ? 'vídeo' : 'áudio'), video = imagem && (!visto || visto === 'mp4'), tag = tipo === 'mp3' ? await etiquetas(f).catch(() => ({})) : {};
+  const { dur, imagem } = aberto, tipo = visto === 'mp4' && !imagem ? 'm4a' : visto || (imagem ? 'vídeo' : 'áudio'), video = imagem && visto !== 'mp3' && visto !== 'm4a', tag = tipo === 'mp3' ? await etiquetas(f).catch(() => ({})) : {};
   const nome = nomeDoArquivo(f).replace(/\.[a-z0-9]{2,4}$/i, '').replace(/_/g, ' ').replace(/\s*[([](official|video|karaoke|karaokê|clipe|lyrics?|hd|4k)[^)\]]*[)\]]/gi, '').trim(), [a, ...r] = nome.split(/\s+[-–]\s+/);
   return { blob, musica: { id: aleatorio(12), tipo: video ? 'mp4' : 'mp3', formato: tipo, titulo: (tag.titulo || (r.length ? r.join(' - ') : nome) || 'Música sem nome').slice(0, 80), cantor: (tag.cantor || (r.length ? a : '')).slice(0, 60), capa: tag.capa ? await reduzCapa(tag.capa) : '', dur, inicio: 0, fim: dur, nivel: 'facil', letra: '', trechos: [], favorita: false, tam: f.size, quando: Date.now(), recorde: 0 } };
 }

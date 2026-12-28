@@ -1,7 +1,7 @@
 // O navegador guarda os arquivos por alguns minutos. Aqui o jogo pergunta qual é a versão
 // no ar e, se for mais nova que a aberta, recarrega sozinho. As músicas guardadas não mudam.
-import { JOGO } from '../versao.js?v=2';
-import { naPrevia } from './plataforma.js?v=2';
+import { JOGO } from '../versao.js?v=3';
+import { naPrevia } from './plataforma.js?v=3';
 export async function atualiza() {
   if (naPrevia()) return;
   try {

@@ -1,6 +1,6 @@
 // Lado do palco: abre a sala e recebe os celulares
-import { PREFIXO, opcoes, biblioteca } from './config.js?v=2';
-import { aleatorio, guardaSessao, leSessao } from '../plataforma/plataforma.js?v=2';
+import { PREFIXO, opcoes, biblioteca } from './config.js?v=3';
+import { aleatorio, guardaSessao, leSessao } from '../plataforma/plataforma.js?v=3';
 export class Sala {
   constructor({ aoMsg, aoSair, aoEstado }) { Object.assign(this, { aoMsg, aoSair, aoEstado, estado: 'fechada', cons: new Set() }); this.codigo = leSessao('sala') || aleatorio(6); guardaSessao('sala', this.codigo); }
   muda(e) { this.estado = e; this.aoEstado(e); }

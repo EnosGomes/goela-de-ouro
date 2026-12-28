@@ -1,11 +1,11 @@
 // Quem canta: celulares, o microfone deste aparelho e o cantor de teste. Todos viram os mesmos quadros.
-import { Sala } from '../rede/sala.js?v=2';
-import { num, limpaNome } from '../rede/config.js?v=2';
-import { Relogio } from '../nucleo/relogio.js?v=2';
-import { Captador } from '../audio/captador.js?v=2';
-import { VERSAO } from '../versao.js?v=2';
-import { guarda, le } from '../plataforma/plataforma.js?v=2';
-import { toca } from '../audio/som.js?v=2';
+import { Sala } from '../rede/sala.js?v=3';
+import { num, limpaNome } from '../rede/config.js?v=3';
+import { Relogio } from '../nucleo/relogio.js?v=3';
+import { Captador } from '../audio/captador.js?v=3';
+import { VERSAO } from '../versao.js?v=3';
+import { guarda, le } from '../plataforma/plataforma.js?v=3';
+import { toca } from '../audio/som.js?v=3';
 export const CORES = [['#ff5a3c', 'vermelho'], ['#38c6d9', 'azul'], ['#ffc531', 'amarelo'], ['#8fd14f', 'verde']];
 const MAX = 4;
 export class Cantores extends EventTarget {

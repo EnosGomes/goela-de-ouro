@@ -1,5 +1,5 @@
 // Som do jogo: efeitos e música em canais separados. Nenhum som vai direto para a saída.
-import { guarda, le } from '../plataforma/plataforma.js?v=2';
+import { guarda, le } from '../plataforma/plataforma.js?v=3';
 export const sons = { efeitos: 80, musica: 80, comEfeitos: true, comMusica: true };
 const g = le('sons', {});
 for (const k of ['efeitos', 'musica']) if (g[k] >= 0 && g[k] <= 100) sons[k] = g[k];
