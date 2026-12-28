@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Microfone da Goela de Ouro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#04262b">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/microfone.css">
+</head>
+<body>
+<main id="entra">
+  <h1>Goela<br>de Ouro</h1>
+  <label for="nome">Seu nome no palco</label>
+  <input id="nome" maxlength="14" autocomplete="nickname" enterkeyhint="done">
+  <label for="sala" id="r-sala" hidden>Código que aparece no palco</label>
+  <input id="sala" maxlength="6" autocapitalize="characters" autocomplete="off" hidden>
+  <button id="liga">Ligar microfone</button>
+  <p>O jogo usa o microfone para ver se você canta na hora certa. A voz não é gravada e não sai deste celular: só a nota e o volume vão para o palco.</p>
+</main>
+<main id="canta" hidden>
+  <header><b id="quem"></b><span id="ping"></span></header>
+  <div id="boca"><svg viewBox="0 0 300 300" aria-hidden="true"><path id="labio" d="M20 140C60 60 110 40 150 66 190 40 240 60 280 140 250 240 200 274 150 274 100 274 50 240 20 140Z"/><path id="goela" d="M52 142C90 98 120 92 150 100 180 92 210 98 248 142 220 214 190 238 150 238 110 238 80 214 52 142Z"/><g id="dentes"></g></svg><div id="nota" aria-live="off"></div></div>
+  <h2 id="estado" role="status"></h2><p id="dica"></p>
+  <button id="mudo" aria-pressed="false">Silenciar</button><button id="sai">Sair da sala</button>
+</main>
+<script type="module" src="js/microfone/principal.js"></script>
+</body>
+</html>

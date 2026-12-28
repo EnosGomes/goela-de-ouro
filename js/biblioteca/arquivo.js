@@ -1,0 +1,38 @@
+// Lê o arquivo enviado: confere se toca, pega a duração e o nome, o cantor e a capa do MP3
+import { aleatorio } from '../plataforma/plataforma.js';
+const texto = (b, tipo) => { const d = tipo === 1 ? 'utf-16' : tipo === 2 ? 'utf-16be' : tipo === 3 ? 'utf-8' : 'windows-1252'; try { return new TextDecoder(d).decode(b).split('\0')[0].trim(); } catch { return ''; } };
+async function etiquetas(f) {
+  const r = {}, c = new Uint8Array(await f.slice(0, 10).arrayBuffer()); if (c[0] !== 73 || c[1] !== 68 || c[2] !== 51 || c[3] < 3) return r;
+  const s7 = (b, p) => b[p] << 21 | b[p + 1] << 14 | b[p + 2] << 7 | b[p + 3], s8 = (b, p) => (b[p] << 24 | b[p + 1] << 16 | b[p + 2] << 8 | b[p + 3]) >>> 0;
+  const tam = Math.min(s7(c, 6), 6e6), b = new Uint8Array(await f.slice(10, 10 + tam).arrayBuffer());
+  let p = c[5] & 64 ? (c[3] === 4 ? s7(b, 0) : s8(b, 0) + 4) : 0;
+  while (p + 10 < b.length && b[p]) {
+    const id = String.fromCharCode(...b.slice(p, p + 4)), n = c[3] === 4 ? s7(b, p + 4) : s8(b, p + 4), d = b.subarray(p + 10, p + 10 + n); p += 10 + n; if (!n) continue;
+    if (id === 'TIT2') r.titulo = texto(d.subarray(1), d[0]); else if (id === 'TPE1') r.cantor = texto(d.subarray(1), d[0]);
+    else if (id === 'APIC' && n < 5e6) {
+      let k = 1; while (d[k]) k++; const mime = String.fromCharCode(...d.slice(1, k)); k += 2; // tipo da figura
+      if (d[0] === 1 || d[0] === 2) { while (k + 1 < d.length && (d[k] || d[k + 1])) k += 2; k += 2; } else { while (d[k]) k++; k++; }
+      if (/jpe?g|png/i.test(mime)) r.capa = new Blob([d.slice(k)], { type: /png/i.test(mime) ? 'image/png' : 'image/jpeg' });
+    }
+  }
+  return r;
+}
+export async function reduzCapa(blob) {
+  try { const i = await createImageBitmap(blob), l = Math.min(i.width, i.height), c = document.createElement('canvas'); c.width = c.height = 320; c.getContext('2d').drawImage(i, (i.width - l) / 2, (i.height - l) / 2, l, l, 0, 0, 320, 320); return c.toDataURL('image/jpeg', .82); } catch { return ''; }
+}
+function abre(f, video) {
+  return new Promise((ok, erro) => {
+    const e = document.createElement('video'), u = URL.createObjectURL(f); e.preload = 'metadata'; e.muted = true; e.playsInline = true;
+    const fim = r => { clearTimeout(t); e.removeAttribute('src'); e.load(); URL.revokeObjectURL(u); r instanceof Error ? erro(r) : ok(r); }, t = setTimeout(() => fim(new Error('Demorou demais para abrir.')), 25000);
+    e.onloadedmetadata = () => { if (video && !e.videoWidth) return fim(new Error('O som abre, mas o vídeo não. Converta o MP4 para H.264 com áudio AAC.')); if (!isFinite(e.duration) || e.duration < 3) return fim(new Error('O arquivo está vazio ou é curto demais.')); fim({ dur: e.duration }); };
+    e.onerror = () => fim(new Error(video ? 'O navegador não abre este vídeo. Converta para MP4 em H.264 com áudio AAC.' : 'O navegador não abre este áudio. Envie em MP3.')); e.src = u;
+  });
+}
+export async function leArquivo(f) {
+  const ext = f.name.split('.').pop().toLowerCase(), video = ext === 'mp4';
+  if (!['mp3', 'mp4'].includes(ext)) throw new Error('Só entram arquivos MP3 e MP4.');
+  const blob = f.slice(0, f.size, video ? 'video/mp4' : 'audio/mpeg');
+  const { dur } = await abre(blob, video), tag = video ? {} : await etiquetas(f).catch(() => ({}));
+  const nome = f.name.replace(/\.[^.]+$/, '').replace(/_/g, ' ').replace(/\s*[([](official|video|karaoke|karaokê|clipe|lyrics?|hd|4k)[^)\]]*[)\]]/gi, '').trim(), [a, ...r] = nome.split(/\s+[-–]\s+/);
+  return { blob, musica: { id: aleatorio(12), tipo: video ? 'mp4' : 'mp3', titulo: (tag.titulo || (r.length ? r.join(' - ') : nome) || 'Sem nome').slice(0, 80), cantor: (tag.cantor || (r.length ? a : '')).slice(0, 60), capa: tag.capa ? await reduzCapa(tag.capa) : '', dur, inicio: 0, fim: dur, nivel: 'facil', letra: '', trechos: [], favorita: false, tam: f.size, quando: Date.now(), recorde: 0 } };
+}

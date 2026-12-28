@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Goela de Ouro</title>
+<meta name="claude:search" content="Goela de Ouro, um karaokê de navegador em português. A pessoa envia MP3 ou MP4, marca a hora de cantar e canta com o celular como microfone. O palco é uma boca gigante com dentes que acendem, campainha de ouro e plateia.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#04262b">
+<link rel="manifest" href="manifesto.json">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<canvas id="cena" aria-hidden="true"></canvas>
+<video id="video" playsinline hidden></video>
+
+<main id="t-menu" class="tela palco">
+  <div class="vao centro" data-vao>
+    <h1>Goela<br>de Ouro</h1>
+    <div class="linha">
+      <button class="b forte grande" id="i-cantar">Cantar</button>
+      <button class="b grande" id="i-micros">Microfones</button>
+      <button class="b grande" id="i-som">Som</button>
+    </div>
+  </div>
+</main>
+
+<main id="t-musicas" class="tela folha" hidden>
+  <header class="faixa"><h2>Minhas músicas</h2><div class="linha"><button class="b" id="b-micros">Microfones</button><button class="b" data-volta>Menu</button></div></header>
+  <div class="miolo">
+    <div class="barra">
+      <label class="b forte grande" id="b-enviar" for="b-arquivo" tabindex="0" role="button">Enviar MP3 ou MP4</label><input type="file" id="b-arquivo" accept=".mp3,.mp4,audio/mpeg,video/mp4" multiple hidden>
+      <input type="search" id="b-busca" placeholder="Procurar música ou cantor" aria-label="Procurar música ou cantor">
+      <button class="b" id="b-fav" aria-pressed="false">Só favoritas</button>
+    </div>
+    <div id="b-envios" role="status"></div>
+    <ul id="b-lista"></ul>
+    <p id="b-espaco" class="fraco"></p>
+  </div>
+  <div id="solte" hidden>Solte as músicas aqui</div>
+</main>
+
+<main id="t-micros" class="tela folha" hidden>
+  <header class="faixa azul"><h2>Microfones</h2><button class="b" id="mi-volta">Pronto</button></header>
+  <div class="miolo duas">
+    <section id="mi-qr"></section>
+    <section><ul id="mi-lista"></ul><div class="linha esq" id="mi-outros"></div></section>
+  </div>
+</main>
+
+<main id="t-marcar" class="tela marcar" hidden>
+  <header class="topo"><div><b id="m-titulo"></b><span id="m-conta"></span></div><button class="b forte" id="m-pronto">Pronto</button></header>
+  <div class="vao" data-vao><div id="m-letra" class="letra"></div></div>
+  <div class="pe">
+    <canvas id="linha" aria-label="Linha do tempo. Toque para ir a um ponto."></canvas>
+    <button id="segura"><b>Segure enquanto canta</b><span>Espaço no teclado. Solte nas pausas.</span></button>
+    <div class="linha"><button class="b forte" id="m-toca">Tocar</button><span id="m-tempo"></span><button class="b" id="m-inicio">Do início</button><button class="b" id="m-volta">Voltar 4 s</button><button class="b" id="m-vel">Velocidade 1x</button><button class="b" id="m-desfaz">Desfazer</button><button class="b" id="m-antes">Tudo 50 ms antes</button><button class="b" id="m-depois">Tudo 50 ms depois</button><button class="b" id="m-limpa">Limpar</button></div>
+  </div>
+</main>
+
+<main id="t-show" class="tela show" hidden>
+  <header class="topo"><div><b id="s-nome"></b><span id="s-musica"></span></div><div class="pts"><b id="s-pontos">0</b><span id="s-combo"></span></div><button class="b" id="s-pausa">Pausar</button></header>
+  <div class="vao" data-vao><div id="letra" class="letra"></div><div id="conta" role="status"></div></div>
+  <div class="pe"><div id="grito" role="status"></div><canvas id="trilha" aria-label="Rastro da sua voz e a hora de cantar"></canvas></div>
+</main>
+
+<main id="t-fim" class="tela palco" hidden><div class="vao centro" data-vao id="fim"></div></main>
+
+<p id="aviso" role="status" hidden></p>
+<noscript>Este jogo precisa de JavaScript ligado.</noscript>
+<script src="js/lib/qrcode.js" defer></script>
+<script type="module" src="js/principal.js"></script>
+</body>
+</html>

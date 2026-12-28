@@ -1,0 +1,1 @@
+QR Code Generator for JavaScript, de Kazuhiko Arase. Licença MIT: http://www.opensource.org/licenses/mit-license.php
