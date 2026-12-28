@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifesto.json">
 <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icones/icone-180.png">
-<link rel="stylesheet" href="css/estilo.css">
+<link rel="stylesheet" href="css/estilo.css?v=2">
 </head>
 <body>
 <canvas id="cena" aria-hidden="true"></canvas>
@@ -25,13 +25,14 @@
       <button class="b grande" id="i-som">Som</button>
     </div>
   </div>
+  <span id="versao"></span>
 </main>
 
 <main id="t-musicas" class="tela folha" hidden>
   <header class="faixa"><h2>Minhas músicas</h2><div class="linha"><button class="b" id="b-micros">Microfones</button><button class="b" data-volta>Menu</button></div></header>
   <div class="miolo">
     <div class="barra">
-      <label class="b forte grande" id="b-enviar" for="b-arquivo" tabindex="0" role="button">Enviar MP3 ou MP4</label><input type="file" id="b-arquivo" accept="audio/*,video/mp4,.mp3,.mp4" multiple hidden>
+      <label class="b forte grande" id="b-enviar" for="b-arquivo" tabindex="0" role="button">Enviar MP3 ou MP4</label><input type="file" id="b-arquivo" accept="audio/*,video/*,.mp3,.mp4" multiple hidden>
       <input type="search" id="b-busca" placeholder="Procurar música ou cantor" aria-label="Procurar música ou cantor">
       <button class="b" id="b-fav" aria-pressed="false">Só favoritas</button>
     </div>
@@ -70,7 +71,7 @@
 
 <p id="aviso" role="status" hidden></p>
 <noscript>Este jogo precisa de JavaScript ligado.</noscript>
-<script src="js/lib/qrcode.js" defer></script>
-<script type="module" src="js/principal.js"></script>
+<script src="js/lib/qrcode.js?v=2" defer></script>
+<script type="module" src="js/principal.js?v=2"></script>
 </body>
 </html>

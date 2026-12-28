@@ -1,18 +1,20 @@
-import { h, $, tempo, leTempo, tamanho, avisa, pergunta } from './plataforma/tela.js';
-import { guarda, le, temMicrofone, telaAcesa, pedeGuardar, espaco, eCelular, naPrevia, comoLiberar } from './plataforma/plataforma.js';
-import { sons, mudaSom, ligaSom, toca, canal, ac } from './audio/som.js';
-import { Tocador } from './audio/tocador.js';
-import { fazDemo } from './audio/demo.js';
-import { NIVEIS, Pontuador } from './nucleo/pontos.js';
-import { nomeNota, midiDe } from './nucleo/detector.js';
-import { Cantores } from './palco/cantores.js';
-import { calibra } from './palco/calibra.js';
-import { Cena } from './palco/cena.js';
-import { desenhaTrilha } from './palco/trilha.js';
-import { Letra } from './palco/letra.js';
-import { Marcador } from './editor/marcar.js';
-import * as banco from './biblioteca/banco.js';
-import { leArquivo, nomeDoArquivo, reduzCapa } from './biblioteca/arquivo.js';
+import { h, $, tempo, leTempo, tamanho, avisa, pergunta } from './plataforma/tela.js?v=2';
+import { guarda, le, temMicrofone, telaAcesa, pedeGuardar, espaco, eCelular, naPrevia, comoLiberar } from './plataforma/plataforma.js?v=2';
+import { sons, mudaSom, ligaSom, toca, canal, ac } from './audio/som.js?v=2';
+import { Tocador } from './audio/tocador.js?v=2';
+import { fazDemo } from './audio/demo.js?v=2';
+import { NIVEIS, Pontuador } from './nucleo/pontos.js?v=2';
+import { nomeNota, midiDe } from './nucleo/detector.js?v=2';
+import { Cantores } from './palco/cantores.js?v=2';
+import { calibra } from './palco/calibra.js?v=2';
+import { Cena } from './palco/cena.js?v=2';
+import { desenhaTrilha } from './palco/trilha.js?v=2';
+import { Letra } from './palco/letra.js?v=2';
+import { Marcador } from './editor/marcar.js?v=2';
+import * as banco from './biblioteca/banco.js?v=2';
+import { atualiza } from './plataforma/atualiza.js?v=2';
+import { JOGO } from './versao.js?v=2';
+import { leArquivo, nomeDoArquivo, reduzCapa } from './biblioteca/arquivo.js?v=2';
 
 const video = $('video'), toc = new Tocador(video), cena = new Cena($('cena')), letra = new Letra($('letra')), cantores = new Cantores();
 let tela = 'menu', musicas = [], jogo = null, voltaDosMicros = 'menu', soFav = false, ouvinte = null, demo = null;
@@ -229,4 +231,5 @@ function quadro(agora) {
   cena.desenha(dt, { voz: tela === 'show' && jogo ? jogo.voz : tela === 'menu' || tela === 'fim' ? .32 + .3 * Math.sin(agora / 420) * Math.sin(agora / 1300) : 0, som, cor: jogo?.c.cor, campainha: tela === 'menu' });
 }
 addEventListener('error', e => { if (e.message) console.warn('erro', e.message); });
+$('versao').textContent = 'versão ' + JOGO; atualiza();
 carregaLista(); vai('menu'); requestAnimationFrame(quadro);

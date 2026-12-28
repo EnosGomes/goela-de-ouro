@@ -1,5 +1,5 @@
 // Toca MP3 e MP4. O tempo do jogo sai daqui: segue o relógio do próprio arquivo, sem pulos.
-import { ligaSom, canal } from './som.js';
+import { ligaSom, canal } from './som.js?v=2';
 export class Tocador {
   constructor(video) {
     this.el = video; this.vel = 1; this.anc = { m: 0, t: 0 }; this.desde = Infinity; this.fim = 0;

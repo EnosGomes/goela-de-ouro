@@ -1,5 +1,5 @@
 // Letra no palco. Cada verso fica preso ao trecho de mesmo número.
-import { h } from '../plataforma/tela.js';
+import { h } from '../plataforma/tela.js?v=2';
 export const versos = m => (m.letra || '').split('\n').map(s => s.trim()).filter(Boolean);
 export class Letra {
   constructor(el) { this.el = el; }

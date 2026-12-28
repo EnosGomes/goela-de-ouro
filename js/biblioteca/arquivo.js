@@ -1,5 +1,5 @@
 // Lê o arquivo enviado: confere se toca, pega a duração e o nome, o cantor e a capa do MP3
-import { aleatorio } from '../plataforma/plataforma.js';
+import { aleatorio } from '../plataforma/plataforma.js?v=2';
 const texto = (b, tipo) => { const d = tipo === 1 ? 'utf-16' : tipo === 2 ? 'utf-16be' : tipo === 3 ? 'utf-8' : 'windows-1252'; try { return new TextDecoder(d).decode(b).split('\0')[0].trim(); } catch { return ''; } };
 async function etiquetas(f) {
   const r = {}, c = new Uint8Array(await f.slice(0, 10).arrayBuffer()); if (c[0] !== 73 || c[1] !== 68 || c[2] !== 51 || c[3] < 3) return r;
@@ -24,7 +24,7 @@ function abre(f, video) {
   return new Promise((ok, erro) => {
     const e = document.createElement('video'), u = URL.createObjectURL(f); e.preload = 'metadata'; e.muted = true; e.playsInline = true;
     const fim = r => { clearTimeout(t); e.removeAttribute('src'); e.load(); URL.revokeObjectURL(u); r instanceof Error ? erro(r) : ok(r); }, t = setTimeout(() => fim(new Error('Demorou demais para abrir.')), 25000);
-    e.onloadedmetadata = () => { if (video && !e.videoWidth) return fim(new Error('O som abre, mas o vídeo não. Converta o MP4 para H.264 com áudio AAC.')); if (!isFinite(e.duration) || e.duration < 3) return fim(new Error('O arquivo está vazio ou é curto demais.')); fim({ dur: e.duration }); };
+    e.onloadedmetadata = () => { if (video === true && !e.videoWidth) return fim(new Error('O som abre, mas o vídeo não. Converta o MP4 para H.264 com áudio AAC.')); if (!isFinite(e.duration) || e.duration < 3) return fim(new Error('O arquivo está vazio ou é curto demais.')); fim({ dur: e.duration, imagem: e.videoWidth > 0 }); };
     e.onerror = () => fim(new Error(video ? 'O navegador não abre este vídeo. Converta para MP4 em H.264 com áudio AAC.' : 'O navegador não abre este áudio. Envie em MP3.')); e.src = u;
   });
 }
@@ -38,7 +38,7 @@ async function queTipo(f) {
   if (t(0, 3) === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0)) return 'mp3';
   if (ext === 'mp4' || f.type === 'video/mp4') return 'mp4';
   if (ext === 'mp3' || /^audio\/(mpeg|mp3)$/.test(f.type)) return 'mp3';
-  throw new Error('Este arquivo não é MP3 nem MP4.');
+  return ''; // não reconheci pelo começo: quem decide é o navegador, tentando abrir
 }
 // Nome para mostrar. Vazio quando o aparelho só mandou um código no lugar do nome
 export function nomeDoArquivo(f) {
@@ -47,9 +47,12 @@ export function nomeDoArquivo(f) {
   return /^((msf|audio|video|document|image|raw|primary|media|file):|[\d_-]+(\.\w+)?$)/i.test(n) ? '' : n;
 }
 export async function leArquivo(f) {
-  const tipo = await queTipo(f), video = tipo === 'mp4';
-  const blob = f.slice(0, f.size, { mp4: 'video/mp4', m4a: 'audio/mp4', mp3: 'audio/mpeg' }[tipo]);
-  const { dur } = await abre(blob, video), tag = tipo === 'mp3' ? await etiquetas(f).catch(() => ({})) : {};
+  const visto = await queTipo(f), blob = f.slice(0, f.size, { mp4: 'video/mp4', m4a: 'audio/mp4', mp3: 'audio/mpeg' }[visto] || f.type || '');
+  let aberto; try { aberto = await abre(blob, visto ? visto === 'mp4' : null); } catch (e) {
+    if (visto) throw e;
+    const b = new Uint8Array(await f.slice(0, 8).arrayBuffer()); throw new Error(`O navegador não abre este tipo de arquivo. Envie em MP3 ou MP4. (código ${f.type || 'sem tipo'} ${[...b].map(x => x.toString(16).padStart(2, '0')).join('')})`);
+  }
+  const { dur, imagem } = aberto, tipo = visto || (imagem ? 'vídeo' : 'áudio'), video = imagem && (!visto || visto === 'mp4'), tag = tipo === 'mp3' ? await etiquetas(f).catch(() => ({})) : {};
   const nome = nomeDoArquivo(f).replace(/\.[a-z0-9]{2,4}$/i, '').replace(/_/g, ' ').replace(/\s*[([](official|video|karaoke|karaokê|clipe|lyrics?|hd|4k)[^)\]]*[)\]]/gi, '').trim(), [a, ...r] = nome.split(/\s+[-–]\s+/);
   return { blob, musica: { id: aleatorio(12), tipo: video ? 'mp4' : 'mp3', formato: tipo, titulo: (tag.titulo || (r.length ? r.join(' - ') : nome) || 'Música sem nome').slice(0, 80), cantor: (tag.cantor || (r.length ? a : '')).slice(0, 60), capa: tag.capa ? await reduzCapa(tag.capa) : '', dur, inicio: 0, fim: dur, nivel: 'facil', letra: '', trechos: [], favorita: false, tam: f.size, quando: Date.now(), recorde: 0 } };
 }

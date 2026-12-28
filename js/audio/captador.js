@@ -1,6 +1,6 @@
 // Abre o microfone deste aparelho e devolve, 30 vezes por segundo, { t, db, f, c }
-import { abreMicrofone } from '../plataforma/plataforma.js';
-import { descobreNota } from '../nucleo/detector.js';
+import { abreMicrofone } from '../plataforma/plataforma.js?v=2';
+import { descobreNota } from '../nucleo/detector.js?v=2';
 export class Captador {
   constructor(aoQuadro, aoCair = () => {}) { this.aoQuadro = aoQuadro; this.aoCair = aoCair; this.mudo = false; this.difs = []; }
   get ligado() { return !!this.fluxo; }
@@ -13,7 +13,7 @@ export class Captador {
     const faixa = fluxo.getAudioTracks()[0];
     this.ajustes = faixa.getSettings?.() || {};
     faixa.onended = () => { if (this.fluxo === fluxo) { this.solta(); this.aoCair(); } };
-    if (!this.modulo) { await this.ac.audioWorklet.addModule(new URL('./captura-worklet.js', import.meta.url)); this.modulo = true; }
+    if (!this.modulo) { await this.ac.audioWorklet.addModule(new URL('./captura-worklet.js?v=2', import.meta.url)); this.modulo = true; }
     await this.ac.resume();
     this.fonte = this.ac.createMediaStreamSource(fluxo);
     this.no = new AudioWorkletNode(this.ac, 'captura', { numberOfInputs: 1, numberOfOutputs: 1 });

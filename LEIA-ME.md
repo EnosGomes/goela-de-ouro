@@ -22,3 +22,5 @@ Nunca envie suas músicas para o repositório. O `.gitignore` bloqueia MP3 e MP4
 - `js/plataforma`: o que muda quando virar aplicativo
 
 Ao mudar as mensagens entre celular e palco, some 1 em `js/versao.js`.
+
+Antes de enviar uma mudança, rode `sh ferramentas/versao.sh N`, com N maior que o atual. O jogo aberto se atualiza sozinho.
