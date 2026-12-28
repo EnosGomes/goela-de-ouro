@@ -1,5 +1,5 @@
 // Regras dos pontos. Sem tela, sem som, sem rede.
-import { midiDe } from './detector.js?v=5';
+import { midiDe } from './detector.js?v=6';
 export const NIVEIS = {
   facil: { nome: 'Fácil', cheio: .35, zero: 1.1 },
   medio: { nome: 'Médio', cheio: .25, zero: .85 },

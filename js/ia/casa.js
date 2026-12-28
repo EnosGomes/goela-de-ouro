@@ -1,5 +1,5 @@
 // Acha onde a música original cai dentro do playback: atraso, velocidade e mudança de tom.
-import { FFT, hann } from './fft.js?v=5';
+import { FFT, hann } from './fft.js?v=6';
 const N = 4096, F = 10; // 10 quadros por segundo
 function croma(x, sr, diz) {
   const h = sr / F, n = Math.floor(x.length / h), f = new FFT(N), W = hann(N), re = new Float64Array(N), im = new Float64Array(N), r = [], nota = Array.from({ length: N / 2 }, (_, k) => { const z = k * sr / N; return z < 60 || z > 2500 ? -1 : ((Math.round(69 + 12 * Math.log2(z / 440)) % 12) + 12) % 12; });

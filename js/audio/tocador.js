@@ -1,7 +1,7 @@
 // Toca as músicas. Dois jeitos com os mesmos botões:
 // - arquivo comum (MP3 ou MP4): segue o relógio do próprio arquivo;
 // - karaokê da IA: playback e voz original na memória, sempre juntos, com o vídeo mudo acompanhando.
-import { ligaSom, canal } from './som.js?v=5';
+import { ligaSom, canal } from './som.js?v=6';
 export class Tocador {
   constructor(video) {
     this.el = video; this.vel = 1; this.anc = { m: 0, t: 0 }; this.desde = Infinity; this.buf = null; this.pm = 0;

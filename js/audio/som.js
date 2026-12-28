@@ -1,5 +1,5 @@
 // Som do jogo: efeitos e música em canais separados. Nenhum som vai direto para a saída.
-import { guarda, le } from '../plataforma/plataforma.js?v=5';
+import { guarda, le } from '../plataforma/plataforma.js?v=6';
 export const sons = { efeitos: 80, musica: 80, guia: 40, comEfeitos: true, comMusica: true, comGuia: false }; // guia: voz original
 const g = le('sons', {});
 for (const k of ['efeitos', 'musica', 'guia']) if (g[k] >= 0 && g[k] <= 100) sons[k] = g[k];
@@ -19,8 +19,10 @@ export function ligaSom() {
   } catch { ac = null; }
   return ac;
 }
-export function mudaSom(m) {
-  Object.assign(sons, m); guarda('sons', sons);
+// quanto o som demora para sair da caixa, segundo o navegador. A letra na tela só espera isso
+export const atrasoSaida = () => Math.max(0, Math.min(.35, ac?.outputLatency || ac?.baseLatency || 0));
+export function mudaSom(m, lembra = true) {
+  Object.assign(sons, m); if (lembra) guarda('sons', sons);
   if (ac) for (const q in CHAVE) canal[q].gain.setTargetAtTime(volume(q), ac.currentTime, .03);
 }
 export function nota(f0, f1, dur, vol = .2, tipo = 'sine', em = 0, saida = canal.efeitos) {

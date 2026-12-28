@@ -1,5 +1,5 @@
 // Separa a voz da música com o modelo UVR MDX-Net Karaoke 2. Recebe e devolve 44,1 kHz estéreo.
-import { FFT, hann } from './fft.js?v=5';
+import { FFT, hann } from './fft.js?v=6';
 const NF = 5120, H = 1024, DF = 2048, DT = 256, TR = NF / 2, CH = H * (DT - 1), G = CH - 2 * TR, COMP = 1.065;
 const fft = new FFT(NF), W = hann(NF), re = new Float64Array(NF), im = new Float64Array(NF);
 const refl = (i, n) => { if (i < 0) i = -i; return i >= n ? 2 * n - 2 - i : i; };

@@ -1,5 +1,5 @@
 // Letra no palco. Com a IA, cada palavra acende na hora em que é cantada.
-import { h } from '../plataforma/tela.js?v=5';
+import { h } from '../plataforma/tela.js?v=6';
 export const versos = m => (m.letra || '').split('\n').map(s => s.trim()).filter(Boolean);
 export class Letra {
   constructor(el) { this.el = el; }

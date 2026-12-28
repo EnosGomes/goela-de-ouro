@@ -1,7 +1,7 @@
 // Da voz separada para o mapa da melodia: contorno, ataques, tempo de cada sílaba e notas.
-import { descobreNota, midiDe } from '../nucleo/detector.js?v=5';
-import { FFT, hann } from './fft.js?v=5';
-import { silabas } from './silabas.js?v=5';
+import { descobreNota, midiDe } from '../nucleo/detector.js?v=6';
+import { FFT, hann } from './fft.js?v=6';
+import { silabas } from './silabas.js?v=6';
 export const QPS = 100; // quadros por segundo
 const med = v => { const s = [...v].sort((a, b) => a - b); return s.length ? s[s.length >> 1] : 0; };
 

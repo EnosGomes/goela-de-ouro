@@ -1,10 +1,10 @@
 // Operário 1: separa a voz (placa de vídeo se der, senão processador), tira as notas e comprime.
 import * as ort from '../lib/ort/ort.webgpu.min.mjs';
-import { separa } from './separa.js?v=5';
-import { contorno, regioes, janelas } from './notas.js?v=5';
-import { montaVersos, juntaPalavras, versos, corrige, versosSemVoz } from './letra.js?v=5';
-import { casa } from './casa.js?v=5';
-import { Mp3Encoder } from '../lib/lamejs.js?v=5';
+import { separa } from './separa.js?v=6';
+import { contorno, regioes, janelas } from './notas.js?v=6';
+import { montaVersos, juntaPalavras, versos, corrige, versosSemVoz } from './letra.js?v=6';
+import { casa } from './casa.js?v=6';
+import { Mp3Encoder } from '../lib/lamejs.js?v=6';
 ort.env.wasm.wasmPaths = new URL('../lib/ort/', import.meta.url).href; ort.env.logLevel = 'error';
 const diz = (etapa, v) => postMessage({ k: 'diz', etapa, v });
 // arquivos grandes ficam em pedaços de até 20 MB, porque o GitHub não aceita mais que 25 pelo site

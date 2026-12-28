@@ -1,5 +1,5 @@
 // Lê o arquivo enviado: confere se toca, pega a duração e o nome, o cantor e a capa do MP3
-import { aleatorio } from '../plataforma/plataforma.js?v=5';
+import { aleatorio } from '../plataforma/plataforma.js?v=6';
 const texto = (b, tipo) => { const d = tipo === 1 ? 'utf-16' : tipo === 2 ? 'utf-16be' : tipo === 3 ? 'utf-8' : 'windows-1252'; try { return new TextDecoder(d).decode(b).split('\0')[0].trim(); } catch { return ''; } };
 async function etiquetas(f) {
   const r = {}, c = new Uint8Array(await f.slice(0, 10).arrayBuffer()); if (c[0] !== 73 || c[1] !== 68 || c[2] !== 51 || c[3] < 3) return r;

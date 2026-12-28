@@ -1,5 +1,5 @@
 // A fábrica: recebe o arquivo e devolve o karaokê pronto. Tudo roda neste aparelho; a música não sai daqui.
-import { leLegenda } from './legenda.js?v=5';
+import { leLegenda } from './legenda.js?v=6';
 export const ETAPAS = { baixa: 'Preparando a IA', separa: 'Tirando a voz da música', notas: 'Descobrindo as notas', guarda: 'Gravando o playback', ouve: 'Ouvindo o canto', escreve: 'Escrevendo a letra', legenda: 'Lendo a legenda do vídeo', casa: 'Encaixando a original no playback', monta: 'Montando o palco' };
 // Se o navegador fechar no meio do teste da placa, na próxima vez vai direto pelo processador
 const marca = v => { try { v ? localStorage.setItem('goela-gpu', '1') : localStorage.removeItem('goela-gpu'); } catch {} };
@@ -18,7 +18,7 @@ const mono = s => { const x = new Float32Array(s.l.length); for (let i = 0; i < 
 export const temPlaca = async () => { try { return !!await navigator.gpu?.requestAdapter(); } catch { return false; } };
 
 export async function fabrica({ blob, original, modo, qual, lingua, texto, ehVideo, raiz, diz, trecho, sinal }) {
-  const ops = [], cria = arq => { const w = new Operario(arq === 'voz' ? new Worker(new URL('./operario-voz.js?v=5', import.meta.url), { type: 'module' }) : new Worker(new URL('./operario-letra.js?v=5', import.meta.url), { type: 'module' }), diz, trecho); ops.push(w); return w; };
+  const ops = [], cria = arq => { const w = new Operario(arq === 'voz' ? new Worker(new URL('./operario-voz.js?v=6', import.meta.url), { type: 'module' }) : new Worker(new URL('./operario-letra.js?v=6', import.meta.url), { type: 'module' }), diz, trecho); ops.push(w); return w; };
   const parou = () => { if (sinal?.aborted) throw new Error('cancelado'); }, para = () => ops.forEach(o => o.fim()); sinal?.addEventListener('abort', para);
   try {
     let linhas = null; const info = {};
@@ -48,5 +48,5 @@ export async function fabrica({ blob, original, modo, qual, lingua, texto, ehVid
 }
 // Depois de pronto: a pessoa corrige a letra e o tempo se refaz sozinho a partir da voz guardada
 export async function refazLetra({ voz, pals, texto }) {
-  const V = new Operario(new Worker(new URL('./operario-voz.js?v=5', import.meta.url), { type: 'module' }), () => {}); try { const s = await decodifica(voz); await V.pede('ouve', { voz: s.l }, [s.l.buffer]); return await V.pede('monta', { pals, texto }); } finally { V.fim(); }
+  const V = new Operario(new Worker(new URL('./operario-voz.js?v=6', import.meta.url), { type: 'module' }), () => {}); try { const s = await decodifica(voz); await V.pede('ouve', { voz: s.l }, [s.l.buffer]); return await V.pede('monta', { pals, texto }); } finally { V.fim(); }
 }

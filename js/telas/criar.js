@@ -1,10 +1,11 @@
 // Enviar uma música e ver a IA montar o karaokê
-import { h, $, avisa, pergunta, tamanho, tempo } from '../plataforma/tela.js?v=5';
-import { eCelular, guarda, le, telaAcesa, naPrevia } from '../plataforma/plataforma.js?v=5';
-import { leArquivo, nomeDoArquivo } from '../biblioteca/arquivo.js?v=5';
-import { leTudo, LIMITE, LIMITE_MB } from '../biblioteca/leitura.js?v=5';
-import { fabrica, refazLetra, ETAPAS, temPlaca } from '../ia/fabrica.js?v=5';
-import { toca } from '../audio/som.js?v=5';
+import { h, $, avisa, pergunta, tamanho, tempo } from '../plataforma/tela.js?v=6';
+import { eCelular, guarda, le, telaAcesa, naPrevia } from '../plataforma/plataforma.js?v=6';
+import { leArquivo, nomeDoArquivo } from '../biblioteca/arquivo.js?v=6';
+import { leTudo, LIMITE, LIMITE_MB } from '../biblioteca/leitura.js?v=6';
+import { fabrica, refazLetra, ETAPAS, temPlaca } from '../ia/fabrica.js?v=6';
+import { toca } from '../audio/som.js?v=6';
+import { prepara as preparaSinc, refaz as refazSinc } from '../nucleo/sincronia.js?v=6';
 const cel = eCelular(), android = /Android/i.test(navigator.userAgent), GB = { turbo: '1 GB', small: '375 MB' };
 const mostra = d => new Promise(ok => { d.addEventListener('close', () => { d.remove(); ok(d.returnValue); }); document.body.append(d); d.showModal(); });
 const campo = (r, ...e) => h('label', { class: 'campo' }, r, ...e);
@@ -62,7 +63,7 @@ export class Criar {
       const r = await fabrica({ blob: x.blob, original, modo, qual, lingua, texto, ehVideo, raiz, diz, trecho: t => { if (t) letra.append(h('p', {}, t)); letra.scrollTop = 1e6; }, sinal: ab.signal }); fim = true;
       const partes = { '': r.inst || x.blob }; if (r.voz) partes.voz = r.voz; if (modo === 'original' && ehVideo) partes.video = x.blob;
       if (cel) for (const p of ['video', 'voz']) if (Object.values(partes).reduce((s, b) => s + (b?.size || 0), 0) > LIMITE) delete partes[p];
-      const n = { ...m, versos: r.versos, pals: r.pals, trechos: r.versos.map(v => ({ i: v.i, f: v.f })), letra: r.versos.map(v => v.t).join('\n'), partes: Object.keys(partes).filter(Boolean), legenda: modo === 'playback' && !!r.info.legenda, ia: { modo, qual, ...r.info }, tipo: modo === 'original' ? 'mp3' : m.tipo, formato: modo === 'original' && !partes.video ? 'mp3' : m.formato, tam: Object.values(partes).reduce((s, b) => s + b.size, 0), ajuste: 0 };
+      const n = { ...m, versos: r.versos, pals: r.pals, trechos: r.versos.map(v => ({ i: v.i, f: v.f })), letra: r.versos.map(v => v.t).join('\n'), partes: Object.keys(partes).filter(Boolean), legenda: modo === 'playback' && !!r.info.legenda, ia: { modo, qual, ...r.info }, tipo: modo === 'original' ? 'mp3' : m.tipo, formato: modo === 'original' && !partes.video ? 'mp3' : m.formato, tam: Object.values(partes).reduce((s, b) => s + b.size, 0), ajuste: 0, sinc: undefined, versos0: undefined };
       if (n.partes.includes('voz') || modo === 'playback') { /* tudo que precisa para tocar */ } else if (partes.video && !partes.voz) delete n.partes;
       if (!await this.app.guardaNova(n, partes, x.ja)) return false; toca.vai(); return n;
     } catch (e) {
@@ -73,14 +74,13 @@ export class Criar {
   }
   // corrigir a letra que a IA escreveu
   async revisa(m) {
-    const tx = h('textarea', { rows: 14 }, m.letra), v = h('output', {}, ''), r = h('input', { type: 'range', min: '-600', max: '600', step: '20' }); r.value = m.ajuste || 0; const pv = () => { v.textContent = `${r.value > 0 ? '+' : ''}${r.value} ms`; }; r.oninput = pv; pv();
-    const d = h('dialog', { class: 'largo' }, h('h2', {}, 'Revisar a letra'), h('p', {}, 'Corrija as palavras e as quebras de linha. O tempo se refaz sozinho.'), tx, h('div', { class: 'regua' }, 'Letra antes ou depois', r, v), h('div', { class: 'linha' }, h('button', { class: 'b', onclick: () => d.close() }, 'Voltar'), h('button', { class: 'b forte', onclick: () => d.close('salva') }, 'Salvar')));
-    if (await mostra(d) !== 'salva') return; const novo = tx.value.trim(), dif = +r.value - (m.ajuste || 0);
+    preparaSinc(m); const tx = h('textarea', { rows: 14 }, m.letra);
+    const d = h('dialog', { class: 'largo' }, h('h2', {}, 'Corrigir as palavras'), h('p', {}, 'Corrija as palavras e as quebras de linha. O tempo se refaz sozinho.'), tx, h('div', { class: 'linha' }, h('button', { class: 'b', onclick: () => d.close() }, 'Voltar'), h('button', { class: 'b forte', onclick: () => d.close('salva') }, 'Salvar')));
+    if (await mostra(d) !== 'salva') return; const novo = tx.value.trim();
     if (novo && novo !== m.letra.trim()) {
-      const e = h('dialog', {}, h('h2', {}, 'Acertando o tempo'), h('p', {}, 'Só alguns segundos.')); const f = mostra(e); try { const q = await this.app.refaz(m, novo); if (!q || q.acha < .3) avisa('Esta letra é muito diferente do que a IA ouviu. Deixei como estava.', 7000); else { m.versos = q.versos; m.pals = q.pals; m.letra = q.versos.map(z => z.t).join('\n'); if (m.ajuste) this.anda(m, m.ajuste / 1000, false); } } catch (x) { console.warn(x); avisa('Não consegui refazer o tempo. Deixei como estava.'); } e.close(); await f;
+      const e = h('dialog', {}, h('h2', {}, 'Acertando o tempo'), h('p', {}, 'Só alguns segundos.')); const f = mostra(e); try { const q = await this.app.refaz(m, novo); if (!q || q.acha < .3) avisa('Esta letra é muito diferente do que a IA ouviu. Deixei como estava.', 7000); else { m.versos0 = q.versos; if (m.sinc.a) m.sinc.a = m.sinc.a.filter((x, k, a) => !k || x[0] > a[k - 1][0]); refazSinc(m); m.pals = q.pals; m.letra = q.versos.map(z => z.t).join('\n'); } } catch (x) { console.warn(x); avisa('Não consegui refazer o tempo. Deixei como estava.'); } e.close(); await f;
     }
-    if (dif) { this.anda(m, dif / 1000, false); m.ajuste = +r.value; } m.trechos = m.versos.map(z => ({ i: z.i, f: z.f })); await this.app.salva(m);
+    await this.app.salva(m);
   }
-  anda(m, s) { const T = t => Math.round(Math.max(0, t + s) * 100) / 100; m.versos = m.versos.map(v => ({ ...v, i: T(v.i), f: T(v.f), s: v.s.map(q => [q[0], q[1], T(q[2]), T(q[3]), q[4].map(n => [n[0], T(n[1]), T(n[2])])]) })); }
 }
 export { refazLetra, mostra };

@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifesto.json">
 <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icones/icone-180.png">
-<link rel="stylesheet" href="css/estilo.css?v=5">
+<link rel="stylesheet" href="css/estilo.css?v=6">
 </head>
 <body>
 <canvas id="cena" aria-hidden="true"></canvas>
@@ -65,16 +65,31 @@
 </main>
 
 <main id="t-show" class="tela show" hidden>
-  <header class="topo"><div id="s-musica"></div><div id="s-placar"></div><div class="linha"><button class="b liso" id="s-guia" aria-pressed="false" title="Tecla V">Voz original</button><button class="b" id="s-pausa">Pausar</button></div></header>
-  <div class="vao" data-vao><div id="letra" class="letra"></div><div id="conta" role="status"></div></div>
-  <div class="pe"><div id="grito" role="status"></div><canvas id="trilha" aria-label="Notas da música e o rastro de cada voz"></canvas></div>
+  <header class="topo"><div id="s-musica"></div><div class="linha"><button class="b liso" id="s-guia" aria-pressed="false" title="Tecla V">Voz original</button><button class="b" id="s-pausa">Pausar</button></div></header>
+  <div class="vao" data-vao><div id="letra" class="letra"></div><div id="conta" role="status"></div><div id="faixa" role="status"></div></div>
+  <aside id="s-esq" class="lado"></aside><aside id="s-dir" class="lado"></aside>
+  <div class="pe"><div id="s-ajuste"><span>Letra fora do tempo?</span><button class="b liso" id="s-antes" title="Tecla [">Mais cedo</button><button class="b liso" id="s-depois" title="Tecla ]">Mais tarde</button></div><div id="grito" role="status"></div><canvas id="trilha" aria-label="Notas da música e o rastro de cada voz"></canvas></div>
+</main>
+
+<main id="t-sinc" class="tela marcar sinc" hidden>
+  <header class="topo"><div><b id="sc-titulo"></b><span id="sc-conta" role="status"></span></div><button class="b forte" id="sc-pronto">Pronto</button></header>
+  <div class="vao" data-vao><div id="sc-letra" class="letra"></div></div>
+  <div class="pe">
+    <canvas id="sc-pista" aria-label="Notas da música"></canvas>
+    <div class="alvo"><button class="b liso" id="sc-ant" aria-label="Verso anterior">◀</button><button id="sc-bate"><span id="sc-n"></span><b id="sc-verso"></b><span>Bata aqui (ou Espaço) quando o cantor começar este verso</span></button><button class="b liso" id="sc-prox" aria-label="Próximo verso">▶</button></div>
+    <div class="ajustes">
+      <div><strong>Posição da letra</strong><div class="linha"><button class="b" data-anda="-0.5">Mais cedo 0,5</button><button class="b" data-anda="-0.1">0,1</button><output id="sc-d"></output><button class="b" data-anda="0.1">0,1</button><button class="b" data-anda="0.5">Mais tarde 0,5</button></div></div>
+      <div><strong>Velocidade da letra</strong><div class="linha"><button class="b" data-vel="0.01">Mais lenta</button><button class="b" data-vel="0.001" aria-label="Um pouco mais lenta">−</button><output id="sc-v"></output><button class="b" data-vel="-0.001" aria-label="Um pouco mais rápida">+</button><button class="b" data-vel="-0.01">Mais rápida</button></div></div>
+    </div>
+    <div class="linha"><button class="b forte" id="sc-toca">Tocar</button><span id="sc-tempo"></span><button class="b" id="sc-volta">Voltar 8 s</button><button class="b" id="sc-vai">Avançar 8 s</button><button class="b" id="sc-desfaz">Desfazer</button><button class="b" id="sc-zera">Voltar ao original</button></div>
+  </div>
 </main>
 
 <main id="t-fim" class="tela palco" hidden><div class="vao centro" data-vao id="fim"></div></main>
 
 <p id="aviso" role="status" hidden></p>
 <noscript>Este jogo precisa de JavaScript ligado.</noscript>
-<script src="js/lib/qrcode.js?v=5" defer></script>
-<script type="module" src="js/principal.js?v=5"></script>
+<script src="js/lib/qrcode.js?v=6" defer></script>
+<script type="module" src="js/principal.js?v=6"></script>
 </body>
 </html>

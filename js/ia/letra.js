@@ -1,6 +1,6 @@
 // Junta tudo: palavras do Whisper, regiões de voz e contorno viram versos com sílabas e notas.
-import { encaixa, notasDe } from './notas.js?v=5';
-import { silabas } from './silabas.js?v=5';
+import { encaixa, notasDe } from './notas.js?v=6';
+import { silabas } from './silabas.js?v=6';
 const limpo = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 const LIXO = /^(legendas?|subtitles?|transcri[cç][aã]o|amara\.org|inscreva|obrigad[oa] por assistir|m[uú]sica)/i;
 
@@ -8,7 +8,7 @@ const LIXO = /^(legendas?|subtitles?|transcri[cç][aã]o|amara\.org|inscreva|obr
 export function juntaPalavras(blocos, regs = []) {
   const r = []; for (const b of blocos) { const t = b.pals.map(w => w.p).join(' '); if (LIXO.test(t.trim()) && b.pals.length < 9) continue; for (const w of b.pals) if (limpo(w.p)) {
     // a palavra começa em algum ponto entre os dois limites; se há uma entrada de voz ali, é nela
-    const i = w.i + b.o, n = (w.n ?? w.f) + b.o, e = regs.find(g => g.i > i - .15 && g.i < n + .1); r.push({ p: w.p.replace(/^[-–—]+|[-–—]+$/g, ''), i: e ? Math.max(i, e.i + .06) : i + .45 * (n - i), f: w.f + b.o });
+    const i = w.i + b.o, n = (w.n ?? w.f) + b.o, e = regs.find(g => g.i > i - .15 && g.i < n + .1); r.push({ p: w.p.replace(/^[-–—]+|[-–—]+$/g, ''), i: e ? Math.max(i, e.i + .06, n - .35) : Math.max(i + .45 * (n - i), n - .35), f: w.f + b.o });
   } }
   for (let k = 1; k < r.length; k++) if (r[k].i < r[k - 1].i + .06) r[k].i = r[k - 1].i + .06;
   for (let k = 0; k < r.length; k++) { const p = r[k + 1]?.i ?? r[k].f, g = regs.find(z => r[k].i < z.f); r[k].f = Math.max(r[k].i + .06, Math.min(p, g ? Math.max(g.f, r[k].i + .1) : p)); } return r;

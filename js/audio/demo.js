@@ -1,5 +1,5 @@
 // Música de teste, original, feita na hora. Serve para experimentar o jogo sem enviar nada.
-import { silabas } from '../ia/silabas.js?v=5';
+import { silabas } from '../ia/silabas.js?v=6';
 const T = 60 / 104; // um tempo
 const FRASES = [ // [verso, [[nota, tempos]...]]
   ['Liguei a goela na tomada', [[67, 1], [67, .5], [69, .5], [71, 1], [69, .5], [67, .5], [64, 1.5]]],

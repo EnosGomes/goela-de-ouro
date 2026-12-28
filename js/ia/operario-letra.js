@@ -1,6 +1,6 @@
 // Operário 2: ouve a voz separada e escreve a letra. Baixa o modelo uma vez e deixa guardado.
 import * as ort from '../lib/ort/ort.wasm.min.mjs';
-import { Whisper, Fichas, abreAtencao, MODELOS } from './whisper.js?v=5';
+import { Whisper, Fichas, abreAtencao, MODELOS } from './whisper.js?v=6';
 ort.env.wasm.wasmPaths = new URL('../lib/ort/', import.meta.url).href; ort.env.logLevel = 'error';
 const diz = (etapa, v) => postMessage({ k: 'diz', etapa, v }), TAM = { turbo: [674716297, 361080764], small: [112442483, 262226114] };
 let base = n => `https://huggingface.co/csukuangfj/sherpa-onnx-whisper-${n}/resolve/main/${n}-`;

@@ -1,6 +1,6 @@
 // Transcreve com o Whisper (arquivos do sherpa-onnx) e descobre o tempo de cada palavra
 // pelas "atenções" do modelo, que mostram que pedaço do som ele ouvia em cada sílaba.
-import { logMel } from './mel.js?v=5';
+import { logMel } from './mel.js?v=6';
 export const MODELOS = {
   turbo: { nome: 'turbo', bandas: 128, camadas: 4, estado: 1280, cabecas: [[2, 4], [2, 11], [3, 3], [3, 6], [3, 11], [3, 14]], extra: 1 },
   small: { nome: 'small', bandas: 80, camadas: 12, estado: 768, cabecas: [[5, 3], [5, 9], [8, 0], [8, 4], [8, 7], [8, 8], [9, 0], [9, 7], [9, 9], [10, 5]], extra: 0 },

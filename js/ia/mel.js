@@ -1,5 +1,5 @@
 // Espectrograma log-mel do Whisper: 16 kHz, janela de 400, passo de 160
-import { FFT, hann } from './fft.js?v=5';
+import { FFT, hann } from './fft.js?v=6';
 const fft = new FFT(400), W = hann(400), re = new Float64Array(400), im = new Float64Array(400);
 const hz = m => m < 15 ? m * 200 / 3 : 1000 * Math.exp((m - 15) * Math.log(6.4) / 27), mel = f => f < 1000 ? f * 3 / 200 : 15 + Math.log(f / 1000) * 27 / Math.log(6.4);
 const bancos = {};

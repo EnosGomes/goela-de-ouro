@@ -14,7 +14,7 @@ export function opcoes() {
 let carga;
 export function biblioteca() { // só baixa quando alguém vai ligar um celular
   if (window.Peer) return Promise.resolve();
-  return carga ||= new Promise((ok, erro) => { const s = document.createElement('script'); s.src = new URL('../lib/peerjs.min.js?v=5', import.meta.url).href; s.onload = ok; s.onerror = () => { carga = null; erro(new Error('lib')); }; document.head.append(s); });
+  return carga ||= new Promise((ok, erro) => { const s = document.createElement('script'); s.src = new URL('../lib/peerjs.min.js?v=6', import.meta.url).href; s.onload = ok; s.onerror = () => { carga = null; erro(new Error('lib')); }; document.head.append(s); });
 }
 export const num = (v, a, b) => typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : null;
 export const limpaNome = s => String(s ?? '').replace(/[\p{C}<>]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);

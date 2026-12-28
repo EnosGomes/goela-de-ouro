@@ -1,28 +1,30 @@
-import { h, $, tempo, leTempo, tamanho, avisa, pergunta } from './plataforma/tela.js?v=5';
-import { guarda, le, temMicrofone, pedeGuardar, espaco, eCelular, naPrevia, comoLiberar } from './plataforma/plataforma.js?v=5';
-import { atualiza } from './plataforma/atualiza.js?v=5';
-import { JOGO } from './versao.js?v=5';
-import { sons, mudaSom, ligaSom, toca, canal, ac } from './audio/som.js?v=5';
-import { Tocador } from './audio/tocador.js?v=5';
-import { fazDemo } from './audio/demo.js?v=5';
-import { NIVEIS } from './nucleo/pontos.js?v=5';
-import { nomeNota, midiDe } from './nucleo/detector.js?v=5';
-import { Cantores } from './palco/cantores.js?v=5';
-import { calibra } from './palco/calibra.js?v=5';
-import { Cena } from './palco/cena.js?v=5';
-import { Letra } from './palco/letra.js?v=5';
-import { Marcador } from './editor/marcar.js?v=5';
-import * as banco from './biblioteca/banco.js?v=5';
-import { reduzCapa } from './biblioteca/arquivo.js?v=5';
-import { LIMITE, LIMITE_MB } from './biblioteca/leitura.js?v=5';
-import { oferece, recebe, codigoPassa } from './biblioteca/passa.js?v=5';
-import { Criar, refazLetra } from './telas/criar.js?v=5';
-import { Show } from './telas/show.js?v=5';
-import { versosSemVoz, corrige } from './ia/letra.js?v=5';
+import { h, $, tempo, leTempo, tamanho, avisa, pergunta } from './plataforma/tela.js?v=6';
+import { guarda, le, temMicrofone, pedeGuardar, espaco, eCelular, naPrevia, comoLiberar } from './plataforma/plataforma.js?v=6';
+import { atualiza } from './plataforma/atualiza.js?v=6';
+import { JOGO } from './versao.js?v=6';
+import { sons, mudaSom, ligaSom, toca, canal, ac } from './audio/som.js?v=6';
+import { Tocador } from './audio/tocador.js?v=6';
+import { fazDemo } from './audio/demo.js?v=6';
+import { NIVEIS } from './nucleo/pontos.js?v=6';
+import { nomeNota, midiDe } from './nucleo/detector.js?v=6';
+import { Cantores } from './palco/cantores.js?v=6';
+import { calibra } from './palco/calibra.js?v=6';
+import { Cena } from './palco/cena.js?v=6';
+import { Letra } from './palco/letra.js?v=6';
+import { Marcador } from './editor/marcar.js?v=6';
+import * as banco from './biblioteca/banco.js?v=6';
+import { reduzCapa } from './biblioteca/arquivo.js?v=6';
+import { LIMITE, LIMITE_MB } from './biblioteca/leitura.js?v=6';
+import { oferece, recebe, codigoPassa } from './biblioteca/passa.js?v=6';
+import { Criar, refazLetra } from './telas/criar.js?v=6';
+import { Show, recorde } from './telas/show.js?v=6';
+import { Sincronizar } from './telas/sincronizar.js?v=6';
+import { aplica, prepara as preparaSinc, refaz as refazSinc } from './nucleo/sincronia.js?v=6';
+import { versosSemVoz, corrige } from './ia/letra.js?v=6';
 
 const video = $('video'), toc = new Tocador(video), cena = new Cena($('cena')), letra = new Letra($('letra')), cantores = new Cantores(), cel = eCelular(), android = /Android/i.test(navigator.userAgent);
 let tela = 'menu', musicas = [], voltaDosMicros = 'menu', soFav = false, ouvinte = null, demo = null;
-const app = { toc, cena, letra, cantores, get tela() { return tela; }, vai, micros, painelSom, abreMusica, naoAbriu, ligaLocal, instala, salva, guardaNova, refaz, pronta }, show = new Show(app), criar = new Criar(app);
+const app = { toc, cena, letra, cantores, get tela() { return tela; }, vai, micros, painelSom, abreMusica, naoAbriu, ligaLocal, instala, salva, guardaNova, refaz, pronta, sincroniza: (...a) => sinc.abre(...a) }, show = new Show(app), criar = new Criar(app), sinc = new Sincronizar(app);
 
 /* telas */
 function vai(nome) {
@@ -62,7 +64,7 @@ async function lista() {
   const sem = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), q = sem($('b-busca').value);
   const v = musicas.filter(m => (!soFav || m.favorita) && sem(m.titulo + ' ' + m.cantor).includes(q)).sort((a, b) => b.favorita - a.favorita || a.titulo.localeCompare(b.titulo, 'pt'));
   const estado = m => m.demo ? null : m.versos ? h('small', { class: 'ouro' }, m.versos.some(v => v.s.some(x => x[4].length)) ? 'Letra e notas prontas' : 'Letra pronta') : h('small', { class: 'falta' }, 'Ainda não passou pela IA');
-  const item = m => h('li', {}, capa(m), h('div', {}, h('b', {}, m.titulo), h('small', {}, [m.cantor, m.demo ? '' : m.ia?.modo === 'original' ? 'voz retirada' : m.ia ? 'playback' : (m.formato || m.tipo).toUpperCase(), tempo(m.fim - m.inicio), m.recorde ? `recorde ${m.recorde}` : ''].filter(Boolean).join(' · ')), estado(m)),
+  const item = m => h('li', {}, capa(m), h('div', {}, h('b', {}, m.titulo), h('small', {}, [m.cantor, m.demo ? '' : m.ia?.modo === 'original' ? 'voz retirada' : m.ia ? 'playback' : (m.formato || m.tipo).toUpperCase(), tempo(m.fim - m.inicio), m.recorde ? `recorde ${recorde(m).toLocaleString('pt-BR')}` : ''].filter(Boolean).join(' · ')), estado(m)),
     h('div', { class: 'linha' }, h('button', { class: 'b forte', onclick: () => show.prepara(m) }, 'Cantar'), m.demo ? null : [
       m.versos ? null : h('button', { class: 'b', onclick: () => montaGuardada(m) }, 'Montar com a IA'), h('button', { class: 'b liso', onclick: () => opcoes(m) }, 'Opções'),
       h('button', { class: 'b liso', 'aria-label': (m.favorita ? 'Tirar das favoritas: ' : 'Favoritar: ') + m.titulo, onclick: async () => { m.favorita = !m.favorita; await salva(m); lista(); } }, m.favorita ? '★' : '☆')]));
@@ -88,15 +90,15 @@ async function guardaNova(m, partes, ja) {
   if (cel && musicas.some(x => x.id !== m.id) && !await pergunta('Trocar de música?', saemTexto(m.titulo), 'Trocar')) return false;
   if (cel) await guardaNoCelular(m, partes); else { await banco.nova(m, partes); musicas = [...musicas.filter(x => x.id !== m.id), m]; } if (tela === 'musicas') lista(); return true;
 }
-async function pronta(m) { const d = h('dialog', {}, h('h2', {}, 'Karaokê pronto'), h('p', {}, `"${m.titulo}": ${m.versos.length} versos${m.versos.some(v => v.s.some(x => x[4].length)) ? ` e ${m.versos.reduce((s, v) => s + v.s.reduce((q, x) => q + x[4].length, 0), 0)} notas` : ''}.`), m.ia.certeza < .5 && m.ia.colada == null ? h('p', { class: 'falta' }, 'A IA ficou em dúvida em várias palavras. Vale revisar a letra.') : null, h('div', { class: 'linha' }, h('button', { class: 'b', onclick: () => d.close('letra') }, 'Revisar a letra'), h('button', { class: 'b forte grande', onclick: () => d.close('canta') }, 'Cantar agora'))), r = await mostra(d); if (r === 'letra') await criar.revisa(m); else if (r === 'canta') show.prepara(m); }
+async function pronta(m) { const d = h('dialog', {}, h('h2', {}, 'Karaokê pronto'), h('p', {}, `"${m.titulo}": ${m.versos.length} versos${m.versos.some(v => v.s.some(x => x[4].length)) ? ` e ${m.versos.reduce((s, v) => s + v.s.reduce((q, x) => q + x[4].length, 0), 0)} notas` : ''}.`), m.ia.certeza < .5 && m.ia.colada == null ? h('p', { class: 'falta' }, 'A IA ficou em dúvida em várias palavras. Vale revisar a letra.') : null, h('div', { class: 'linha' }, h('button', { class: 'b', onclick: () => d.close('sinc') }, 'Conferir a sincronia'), h('button', { class: 'b', onclick: () => d.close('letra') }, 'Corrigir as palavras'), h('button', { class: 'b forte grande', onclick: () => d.close('canta') }, 'Cantar agora'))), r = await mostra(d); if (r === 'letra') await criar.revisa(m); else if (r === 'sinc') { toc.destrava(); sinc.abre(m); } else if (r === 'canta') show.prepara(m); }
 async function montaGuardada(m) { if (!podeIA()) return; const blob = await banco.arquivo(m.id); if (!blob) return naoAbriu(new Error('sumiu')); const d = h('dialog', {}, h('h2', {}, m.titulo), h('p', {}, 'Esta música tem o cantor?'), h('div', { class: 'linha' }, h('button', { class: 'b forte', onclick: () => d.close('original') }, 'Tem, é a original'), h('button', { class: 'b', onclick: () => d.close('playback') }, 'Não, é playback'))), r = await mostra(d); if (r) criar.abre(r, [], { m, blob }); }
 async function opcoes(m) {
-  const b = (t, v, c = 'b') => h('button', { class: c, onclick: () => d.close(v) }, t), d = h('dialog', {}, h('h2', {}, m.titulo), h('div', { class: 'coluna' }, m.versos ? b('Revisar a letra', 'letra') : b('Marcar a hora de cantar à mão', 'marca'), b('Nome, capa e dificuldade', 'edita'), cel || naPrevia() ? null : b('Mandar para o celular', 'passa'), b('Apagar', 'apaga', 'b liso'), b('Voltar', '', 'b liso'))), r = await mostra(d);
-  if (r === 'letra') criar.revisa(m); else if (r === 'marca') marca(m); else if (r === 'edita') edita(m); else if (r === 'passa') passa(m); else if (r === 'apaga') apagaMusica(m);
+  const b = (t, v, c = 'b') => h('button', { class: c, onclick: () => d.close(v) }, t), d = h('dialog', {}, h('h2', {}, m.titulo), h('div', { class: 'coluna' }, m.versos ? b('Sincronia da letra', 'sinc', 'b forte') : null, m.versos ? b('Corrigir as palavras', 'letra') : b('Marcar a hora de cantar à mão', 'marca'), b('Nome, capa e dificuldade', 'edita'), cel || naPrevia() ? null : b('Mandar para o celular', 'passa'), b('Apagar', 'apaga', 'b liso'), b('Voltar', '', 'b liso'))), r = await mostra(d);
+  if (r === 'letra') criar.revisa(m); else if (r === 'sinc') { toc.destrava(); sinc.abre(m); } else if (r === 'marca') marca(m); else if (r === 'edita') edita(m); else if (r === 'passa') passa(m); else if (r === 'apaga') apagaMusica(m);
 }
 async function refaz(m, texto) {
   if (m.partes?.includes('voz')) return refazLetra({ voz: await banco.arquivo(m.id, 'voz'), pals: m.pals, texto });
-  const q = corrige(m.pals, texto); if (!q) return null; const N = m.versos.flatMap(v => v.s.flatMap(s => s[4])), V = versosSemVoz(q.linhas); // sem a voz guardada: mantém as notas de antes, pelo tempo
+  const q = corrige(m.pals, texto); if (!q) return null; const N = (m.versos0 || m.versos).flatMap(v => v.s.flatMap(s => s[4])), V = versosSemVoz(q.linhas); // sem a voz guardada: mantém as notas de antes, pelo tempo
   for (const v of V) for (const s of v.s) s[4] = N.filter(n => (n[1] + n[2]) / 2 >= s[2] && (n[1] + n[2]) / 2 < s[3]).map(n => [n[0], Math.max(n[1], s[2]), Math.min(n[2], s[3])]); return { versos: V, pals: m.pals, acha: q.acha };
 }
 async function compartilhada() {
@@ -194,7 +196,7 @@ async function fazCalibra(c) {
 }
 cantores.addEventListener('mudou', pintaMicros);
 cantores.aoQuadro = (c, q) => { ouvinte?.(c, q); show.quadro(c, q); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (tela === 'show') show.pausa('O jogo parou porque a tela saiu daqui.'); else if (tela === 'marcar') toc.pausa(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (tela === 'show') show.pausa('O jogo parou porque a tela saiu daqui.'); else if (tela === 'marcar' || tela === 'sinc') toc.pausa(); } });
 
 /* laço */
 let ant = performance.now(); const onda = new Uint8Array(64);
@@ -202,15 +204,15 @@ function quadro(agora) {
   requestAnimationFrame(quadro); const dt = Math.min(.25, (agora - ant) / 1000); ant = agora; const pos = toc.bate();
   if (tela === 'micros') { for (const c of cantores.lista) c.ver?.(); return; } if (tela === 'musicas') return;
   const v = $('t-' + tela).querySelector('[data-vao]').getBoundingClientRect(), pe = $('t-' + tela).querySelector('.pe'); cena.mede({ x: v.left, y: v.top, w: v.width, h: v.height }, pe ? pe.getBoundingClientRect().top : innerHeight);
-  const mostraV = toc.temVideo && (tela === 'show' || tela === 'marcar'); video.hidden = !mostraV;
+  const mostraV = toc.temVideo && ['show', 'marcar', 'sinc'].includes(tela); video.hidden = !mostraV;
   if (mostraV) { const r = Math.min(v.width / video.videoWidth, v.height / video.videoHeight), w = video.videoWidth * r, a = video.videoHeight * r; Object.assign(video.style, { width: w + 'px', height: a + 'px', left: v.left + (v.width - w) / 2 + 'px', top: v.top + (v.height - a) / 2 + 'px' }); }
   let som = 0; if (ac && toc.tocando) { canal.escuta.getByteFrequencyData(onda); for (let i = 0; i < 5; i++) som += onda[i] / 1275; }
-  if (tela === 'marcar') marcador.quadro();
-  const x = tela === 'show' ? show.desenha(pos) : {};
+  if (tela === 'marcar') marcador.quadro(); if (tela === 'sinc') sinc.quadro(pos);
+  const x = tela === 'show' ? show.desenha(pos, dt) : {};
   cena.desenha(dt, { voz: tela === 'show' ? x.voz || 0 : tela === 'menu' || tela === 'fim' ? .32 + .3 * Math.sin(agora / 420) * Math.sin(agora / 1300) : 0, som, cor: x.cor, campainha: tela === 'menu' });
 }
 addEventListener('error', e => { if (e.message) console.warn('erro', e.message); });
 $('versao').textContent = 'versão ' + JOGO; atualiza();
 let voltou = ''; try { voltou = self.crossOriginIsolated && sessionStorage.getItem('goela-volta') || ''; if (voltou) sessionStorage.removeItem('goela-volta'); } catch {}
-if (/^(localhost|127)/.test(location.hostname)) window.__pos = () => toc.pos;
+if (/^(localhost|127)/.test(location.hostname)) { window.__pos = () => toc.pos; window.__vai = t => toc.vai(t); window.__sinc = sinc; }
 carregaLista().then(() => { recebeDoPC(); compartilhada(); if (['original', 'playback'].includes(voltou)) criar.abre(voltou); }); vai(voltou ? 'musicas' : 'menu'); requestAnimationFrame(quadro);

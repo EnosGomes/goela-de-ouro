@@ -1,7 +1,7 @@
 // Passa UMA música do computador para o celular, direto entre os dois, só quando a pessoa pede.
 // Vai com letra, capa e hora de cantar. Não passa por servidor de arquivos.
-import { PREFIXO, opcoes, biblioteca, num } from '../rede/config.js?v=5';
-import { aleatorio } from '../plataforma/plataforma.js?v=5';
+import { PREFIXO, opcoes, biblioteca, num } from '../rede/config.js?v=6';
+import { aleatorio } from '../plataforma/plataforma.js?v=6';
 const PEDACO = 16384, dorme = ms => new Promise(r => setTimeout(r, ms));
 const manda = (c, m) => { try { if (c.open) c.send(JSON.stringify(m)); } catch {} };
 const le = d => { if (typeof d !== 'string' || d.length > 3e6) return null; try { const m = JSON.parse(d); return m && typeof m === 'object' ? m : null; } catch { return null; } };
@@ -36,7 +36,7 @@ function limpaVersos(v, dur) {
 function limpa(m, tam) { // tudo que chega é conferido antes de guardar
   const dur = num(m?.dur, 3, 36000); if (!dur) return null; const inicio = num(m.inicio, 0, dur) ?? 0, fim = num(m.fim, inicio + 3, dur) ?? dur;
   const trechos = (Array.isArray(m.trechos) ? m.trechos : []).slice(0, 2000).map(t => ({ i: num(t?.i, 0, dur), f: num(t?.f, 0, dur) })).filter(t => t.i != null && t.f != null && t.f > t.i).sort((a, b) => a.i - b.i);
-  return { id: aleatorio(12), tipo: m.tipo === 'mp4' ? 'mp4' : 'mp3', formato: txt(m.formato, 6) || undefined, titulo: txt(m.titulo, 80) || 'Música sem nome', cantor: txt(m.cantor, 60), capa: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.capa) && m.capa.length < 3e5 ? m.capa : '', dur, inicio, fim, nivel: ['facil', 'medio', 'dificil'].includes(m.nivel) ? m.nivel : 'facil', letra: txt(m.letra, 8000), trechos, versos: limpaVersos(m.versos, dur), pals: (Array.isArray(m.pals) ? m.pals : []).slice(0, 6000).map(p => ({ p: txt(p?.p, 40), i: num(p?.i, 0, dur) ?? 0, f: num(p?.f, 0, dur) ?? 0 })), legenda: m.legenda === true, ia: m.ia ? { modo: m.ia.modo === 'playback' ? 'playback' : 'original' } : undefined, favorita: false, tam, quando: Date.now(), recorde: 0 };
+  return { id: aleatorio(12), tipo: m.tipo === 'mp4' ? 'mp4' : 'mp3', formato: txt(m.formato, 6) || undefined, titulo: txt(m.titulo, 80) || 'Música sem nome', cantor: txt(m.cantor, 60), capa: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.capa) && m.capa.length < 3e5 ? m.capa : '', dur, inicio, fim, nivel: ['facil', 'medio', 'dificil'].includes(m.nivel) ? m.nivel : 'facil', letra: txt(m.letra, 8000), trechos, versos: limpaVersos(m.versos, dur), versos0: limpaVersos(m.versos0, dur), sinc: m.sinc ? { d: num(m.sinc.d, -60, 60) ?? 0, v: num(m.sinc.v, .7, 1.4) ?? 1, a: Array.isArray(m.sinc.a) && m.sinc.a.length > 1 ? m.sinc.a.slice(0, 600).map(x => [num(x?.[0], 0, dur) ?? 0, num(x?.[1], 0, dur) ?? 0]).sort((x, y) => x[0] - y[0]) : null } : undefined, pals: (Array.isArray(m.pals) ? m.pals : []).slice(0, 6000).map(p => ({ p: txt(p?.p, 40), i: num(p?.i, 0, dur) ?? 0, f: num(p?.f, 0, dur) ?? 0 })), legenda: m.legenda === true, ia: m.ia ? { modo: m.ia.modo === 'playback' ? 'playback' : 'original' } : undefined, favorita: false, tam, quando: Date.now(), recorde: 0 };
 }
 // celular: aceita(musica, tamanho) pergunta; guarda(musica, blob) salva. Devolve a música ou null
 export async function recebe(codigo, limite, { aceita, guarda, diz }) {
