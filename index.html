@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifesto.json">
 <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icones/icone-180.png">
-<link rel="stylesheet" href="css/estilo.css?v=3">
+<link rel="stylesheet" href="css/estilo.css?v=5">
 </head>
 <body>
 <canvas id="cena" aria-hidden="true"></canvas>
@@ -31,8 +31,11 @@
 <main id="t-musicas" class="tela folha" hidden>
   <header class="faixa"><h2>Minhas músicas</h2><div class="linha"><button class="b" id="b-micros">Microfones</button><button class="b" data-volta>Menu</button></div></header>
   <div class="miolo">
+    <div class="portas">
+      <button id="b-original"><b>Música original</b><span>Mande a música com o cantor. A IA tira a voz, escreve a letra e descobre as notas.</span></button>
+      <button id="b-playback"><b>Playback pronto</b><span>Já tem sem a voz? A IA lê a legenda do vídeo, ou aprende tudo com a original.</span></button>
+    </div>
     <div class="barra">
-      <label class="b forte grande" id="b-enviar" for="b-arquivo" tabindex="0" role="button">Enviar MP3 ou MP4</label><input type="file" id="b-arquivo" accept="audio/*,video/*,.mp3,.mp4" multiple hidden>
       <input type="search" id="b-busca" placeholder="Procurar música ou cantor" aria-label="Procurar música ou cantor">
       <button class="b" id="b-fav" aria-pressed="false">Só favoritas</button>
     </div>
@@ -62,16 +65,16 @@
 </main>
 
 <main id="t-show" class="tela show" hidden>
-  <header class="topo"><div><b id="s-nome"></b><span id="s-musica"></span></div><div class="pts"><b id="s-pontos">0</b><span id="s-combo"></span></div><button class="b" id="s-pausa">Pausar</button></header>
+  <header class="topo"><div id="s-musica"></div><div id="s-placar"></div><div class="linha"><button class="b liso" id="s-guia" aria-pressed="false" title="Tecla V">Voz original</button><button class="b" id="s-pausa">Pausar</button></div></header>
   <div class="vao" data-vao><div id="letra" class="letra"></div><div id="conta" role="status"></div></div>
-  <div class="pe"><div id="grito" role="status"></div><canvas id="trilha" aria-label="Rastro da sua voz e a hora de cantar"></canvas></div>
+  <div class="pe"><div id="grito" role="status"></div><canvas id="trilha" aria-label="Notas da música e o rastro de cada voz"></canvas></div>
 </main>
 
 <main id="t-fim" class="tela palco" hidden><div class="vao centro" data-vao id="fim"></div></main>
 
 <p id="aviso" role="status" hidden></p>
 <noscript>Este jogo precisa de JavaScript ligado.</noscript>
-<script src="js/lib/qrcode.js?v=3" defer></script>
-<script type="module" src="js/principal.js?v=3"></script>
+<script src="js/lib/qrcode.js?v=5" defer></script>
+<script type="module" src="js/principal.js?v=5"></script>
 </body>
 </html>

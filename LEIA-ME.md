@@ -24,3 +24,14 @@ Nunca envie suas músicas para o repositório. O `.gitignore` bloqueia MP3 e MP4
 Ao mudar as mensagens entre celular e palco, some 1 em `js/versao.js`.
 
 Antes de enviar uma mudança, rode `sh ferramentas/versao.sh N`, com N maior que o atual. O jogo aberto se atualiza sozinho.
+
+## A IA
+
+Tudo roda no aparelho de quem usa. A música não é enviada para lugar nenhum.
+
+- **Separar a voz:** UVR MDX-Net Karaoke 2 (`modelos/kara2.0`, `.1` e `.2`), servido pelo próprio site. Usa a placa de vídeo quando ela passa no teste, senão o processador.
+- **Escrever a letra:** Whisper turbo (1 GB) ou small (375 MB), do OpenAI, nos arquivos do sherpa-onnx. Na primeira vez baixa do Hugging Face e guarda no navegador.
+- **Notas e tempo:** código próprio em `js/ia/notas.js` e `js/ia/letra.js`.
+- **Legenda do vídeo:** Tesseract, em `js/lib/ocr`.
+- **Playback com a original:** `js/ia/casa.js` acha o atraso, o tom e a velocidade.
+- O `sw.js` libera todos os núcleos do processador. Na primeira visita a página recarrega uma vez.

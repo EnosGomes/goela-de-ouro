@@ -1,5 +1,5 @@
 // Regras dos pontos. Sem tela, sem som, sem rede.
-import { midiDe } from './detector.js?v=3';
+import { midiDe } from './detector.js?v=5';
 export const NIVEIS = {
   facil: { nome: 'Fácil', cheio: .35, zero: 1.1 },
   medio: { nome: 'Médio', cheio: .25, zero: .85 },
@@ -103,7 +103,7 @@ export class Pontuador {
       maiorCombo: this.maiorCombo, longa: this.longa, titulo: titulo(p, this), livre: this.livre };
   }
 }
-function titulo(p, j) {
+export function titulo(p, j) {
   if (p < 40) return 'Plateia muda de nascença';
   if (j.longa > 4) return 'Pulmão de mergulhador';
   if (p >= 930) return 'Goela de Ouro legítima';

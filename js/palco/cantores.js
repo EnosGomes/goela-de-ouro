@@ -1,11 +1,11 @@
 // Quem canta: celulares, o microfone deste aparelho e o cantor de teste. Todos viram os mesmos quadros.
-import { Sala } from '../rede/sala.js?v=3';
-import { num, limpaNome } from '../rede/config.js?v=3';
-import { Relogio } from '../nucleo/relogio.js?v=3';
-import { Captador } from '../audio/captador.js?v=3';
-import { VERSAO } from '../versao.js?v=3';
-import { guarda, le } from '../plataforma/plataforma.js?v=3';
-import { toca } from '../audio/som.js?v=3';
+import { Sala } from '../rede/sala.js?v=5';
+import { num, limpaNome } from '../rede/config.js?v=5';
+import { Relogio } from '../nucleo/relogio.js?v=5';
+import { Captador } from '../audio/captador.js?v=5';
+import { VERSAO } from '../versao.js?v=5';
+import { guarda, le } from '../plataforma/plataforma.js?v=5';
+import { toca } from '../audio/som.js?v=5';
 export const CORES = [['#ff5a3c', 'vermelho'], ['#38c6d9', 'azul'], ['#ffc531', 'amarelo'], ['#8fd14f', 'verde']];
 const MAX = 4;
 export class Cantores extends EventTarget {
@@ -82,11 +82,10 @@ export class Cantores extends EventTarget {
     const c = this.novo('teste', 'teste', 'Cantor de teste'); if (!c) return null;
     let n = 0;
     c.passo = setInterval(() => {
-      const t = performance.now(), j = this.situacao?.(t), v = j?.trechos, p = j?.p; n++;
-      let canta = !j || j.livre && Math.sin((p || 0) * .9) > -.5;
-      if (v?.length) canta = v.some((x, i) => { const d = Math.sin(i * 7.3) * .22; return i % 6 !== 4 && p >= x.i + d && p <= x.f + d * .6; });
-      if (j?.parado) canta = false;
-      const m = 60 + [0, 4, 7, 5, 2, 9][Math.floor((p ?? n / 30) * 1.4) % 6] + .25 * Math.sin(n / 1.4);
+      const t = performance.now(), j = this.situacao?.(t), v = j?.trechos, p = j?.p; n++; let canta = !j || j.livre && Math.sin((p || 0) * .9) > -.5, m = 60 + [0, 4, 7, 5, 2, 9][Math.floor((p ?? n / 30) * 1.4) % 6];
+      if (j?.notas) { const q = j.notas.find(z => p >= z.i && p <= z.f); canta = !!q && q.k % 5 !== 3; if (q?.m) m = q.m - 12 + (q.k % 4 === 2 ? 1.6 : 0); }
+      else if (v?.length) canta = v.some((x, i) => { const d = Math.sin(i * 7.3) * .22; return i % 6 !== 4 && p >= x.i + d && p <= x.f + d * .6; });
+      if (j?.parado) canta = false; m += .25 * Math.sin(n / 1.4);
       this.quadro(c, canta ? { t, db: -20 + 4 * Math.sin(n / 5), f: 440 * 2 ** ((m - 69) / 12), c: .93 } : { t, db: -62, f: 0, c: .2 });
     }, 33);
     this.mudou(); return c;

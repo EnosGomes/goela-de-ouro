@@ -1,10 +1,10 @@
 // O celular: ouve, descobre a nota aqui mesmo e manda só números para o palco
-import { PREFIXO, opcoes, biblioteca, codigoValido, limpaNome } from '../rede/config.js?v=3';
-import { Captador } from '../audio/captador.js?v=3';
-import { midiDe, nomeNota } from '../nucleo/detector.js?v=3';
-import { VERSAO } from '../versao.js?v=3';
-import { aleatorio, guarda, le, telaAcesa, temMicrofone, vibra, comoLiberar } from '../plataforma/plataforma.js?v=3';
-import { atualiza } from '../plataforma/atualiza.js?v=3'; atualiza();
+import { PREFIXO, opcoes, biblioteca, codigoValido, limpaNome } from '../rede/config.js?v=5';
+import { Captador } from '../audio/captador.js?v=5';
+import { midiDe, nomeNota } from '../nucleo/detector.js?v=5';
+import { VERSAO } from '../versao.js?v=5';
+import { aleatorio, guarda, le, telaAcesa, temMicrofone, vibra, comoLiberar } from '../plataforma/plataforma.js?v=5';
+import { atualiza } from '../plataforma/atualiza.js?v=5'; atualiza();
 const $ = i => document.getElementById(i); let id = le('id'); if (!/^[A-Z2-9]{12}$/.test(id || '')) { id = aleatorio(12); guarda('id', id); }
 let sala = (new URLSearchParams(location.search).get('sala') || '').toUpperCase(), peer, con, dentro = false, tent = 0, relo, ultimo = 0, aviso = '', vez = 'espera', titulo = '', parado = false;
 $('nome').value = le('nome', ''); if (!codigoValido(sala)) { sala = ''; $('sala').hidden = $('r-sala').hidden = false; }

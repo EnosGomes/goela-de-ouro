@@ -1,4 +1,5 @@
 // Música de teste, original, feita na hora. Serve para experimentar o jogo sem enviar nada.
+import { silabas } from '../ia/silabas.js?v=5';
 const T = 60 / 104; // um tempo
 const FRASES = [ // [verso, [[nota, tempos]...]]
   ['Liguei a goela na tomada', [[67, 1], [67, .5], [69, .5], [71, 1], [69, .5], [67, .5], [64, 1.5]]],
@@ -30,15 +31,20 @@ export async function fazDemo() {
     som(a[0], t, 1.4 * T, .3, 'triangle', 700); som(a[0] + 7, t + 2 * T, 1.4 * T, .26, 'triangle', 700);
     for (const n of a.slice(1)) for (const k of [.5, 1.5, 2.5, 3.5]) som(n, t + k * T, .3 * T, .05, 'sawtooth', 1800);
   }
-  const trechos = [];
+  const trechos = [], versos = [];
   FRASES.forEach(([, notas], k) => {
     let t = (8 + k * 8) * T; const i = t;
     for (const [m, n] of notas) { som(m, t, n * T, .16, 'square', 1500); t += n * T; }
+    // sílabas espalhadas pelas notas do verso, como a IA faria
+    const S = FRASES[k][0].split(' ').flatMap(w => silabas(w).map((s, q, a) => [s, q + 1 === a.length ? 1 : 0])), tot = notas.reduce((s, n) => s + n[1], 0); let a = i; const N = notas.map(([m, n]) => { const r = [m, +a.toFixed(3), +(a + n * T * .94).toFixed(3)]; a += n * T; return r; });
+    const s = S.map(([x, f], q) => { const t0 = i + tot * T * q / S.length, t1 = i + tot * T * (q + 1) / S.length; return [x, f, +t0.toFixed(3), +t1.toFixed(3), []]; }); for (const n of N) { let b = s[0]; for (const x of s) if (x[2] <= n[1] + .01) b = x; b[4].push(n); }
+    for (let q = 0; q < s.length; q++) if (!s[q][4].length) { const u = s.slice(0, q).reverse().find(x => x[4].length); const n = u[4][u[4].length - 1]; if (n[2] - s[q][2] > .08) { s[q][4].push([n[0], s[q][2], n[2]]); n[2] = +(s[q][2] - .02).toFixed(3); } else s[q][4].push([n[0], s[q][2], +(s[q][2] + .12).toFixed(3)]); }
+    versos.push({ i: +i.toFixed(2), f: +(t - .1).toFixed(2), t: FRASES[k][0], s });
     trechos.push({ i: +i.toFixed(2), f: +(t - .1).toFixed(2) });
   });
   const b = (await ac.startRendering()).getChannelData(0), v = new DataView(new ArrayBuffer(44 + b.length * 2)), tx = (p, s) => [...s].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0)));
   tx(0, 'RIFF'); v.setUint32(4, 36 + b.length * 2, true); tx(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
   v.setUint32(24, taxa, true); v.setUint32(28, taxa * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); tx(36, 'data'); v.setUint32(40, b.length * 2, true);
   for (let i = 0; i < b.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, b[i])) * 32000, true);
-  return { blob: new Blob([v], { type: 'audio/wav' }), musica: { id: 'demo', demo: true, titulo: 'Goela na Tomada', cantor: 'Música de teste', tipo: 'mp3', dur, inicio: 0, fim: dur, nivel: 'facil', letra: FRASES.map(f => f[0]).join('\n'), trechos } };
+  return { blob: new Blob([v], { type: 'audio/wav' }), musica: { id: 'demo', demo: true, titulo: 'Goela na Tomada', cantor: 'Música de teste', tipo: 'mp3', dur, inicio: 0, fim: dur, nivel: 'facil', letra: FRASES.map(f => f[0]).join('\n'), trechos, versos } };
 }

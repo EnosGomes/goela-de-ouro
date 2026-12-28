@@ -1,0 +1,5 @@
+onnxruntime-web, Microsoft. Licença MIT. https://github.com/microsoft/onnxruntime
+UVR MDX-Net Karaoke 2, de Ultimate Vocal Remover (Anjok07 e aufr33). Licença MIT, com crédito ao UVR. https://github.com/Anjok07/ultimatevocalremovergui
+Whisper, OpenAI. Licença MIT. https://github.com/openai/whisper
+Conversão para ONNX: sherpa-onnx, k2-fsa. Licença Apache 2.0. https://github.com/k2-fsa/sherpa-onnx
+lamejs, versão @breezystack/lamejs. Licença LGPL 3.0. Código: https://github.com/gideonstele/lamejs

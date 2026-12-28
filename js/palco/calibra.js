@@ -1,5 +1,5 @@
 // Calibragem de uns 12 s: silêncio, caixa de som e voz. Também mede o atraso da caixa com bipes.
-import { ac, ligaSom, nota, canal } from '../audio/som.js?v=3';
+import { ac, ligaSom, nota, canal } from '../audio/som.js?v=5';
 const dorme = ms => new Promise(r => setTimeout(r, ms));
 const parte = (v, p) => { const s = [...v].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * p))] : -100; };
 export async function calibra(c, ouve, diz, segue) {

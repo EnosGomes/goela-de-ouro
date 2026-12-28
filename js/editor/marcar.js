@@ -1,7 +1,7 @@
 // Hora de cantar: segura enquanto canta, solta na pausa. Cada vez que segura vira um trecho.
-import { h, $, tempo, avisa } from '../plataforma/tela.js?v=3';
-import { salva } from '../biblioteca/banco.js?v=3';
-import { versos } from '../palco/letra.js?v=3';
+import { h, $, tempo, avisa } from '../plataforma/tela.js?v=5';
+import { salva } from '../biblioteca/banco.js?v=5';
+import { versos } from '../palco/letra.js?v=5';
 export class Marcador {
   constructor(tocador, volta) {
     this.toc = tocador; this.volta = volta; this.des = [];

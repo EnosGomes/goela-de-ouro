@@ -1,10 +1,10 @@
 // Som do jogo: efeitos e música em canais separados. Nenhum som vai direto para a saída.
-import { guarda, le } from '../plataforma/plataforma.js?v=3';
-export const sons = { efeitos: 80, musica: 80, comEfeitos: true, comMusica: true };
+import { guarda, le } from '../plataforma/plataforma.js?v=5';
+export const sons = { efeitos: 80, musica: 80, guia: 40, comEfeitos: true, comMusica: true, comGuia: false }; // guia: voz original
 const g = le('sons', {});
-for (const k of ['efeitos', 'musica']) if (g[k] >= 0 && g[k] <= 100) sons[k] = g[k];
-for (const k of ['comEfeitos', 'comMusica']) if (typeof g[k] === 'boolean') sons[k] = g[k];
-const CHAVE = { efeitos: 'comEfeitos', musica: 'comMusica' };
+for (const k of ['efeitos', 'musica', 'guia']) if (g[k] >= 0 && g[k] <= 100) sons[k] = g[k];
+for (const k of ['comEfeitos', 'comMusica', 'comGuia']) if (typeof g[k] === 'boolean') sons[k] = g[k];
+const CHAVE = { efeitos: 'comEfeitos', musica: 'comMusica', guia: 'comGuia' };
 export const canal = {};
 export let ac = null;
 const volume = q => sons[CHAVE[q]] ? (sons[q] / 100) ** 1.5 : 0;
